@@ -6,7 +6,7 @@ These are natural-language instructions to the assistant. Start by reading `agen
 
 | Action | Orchestrator behavior |
 | --- | --- |
-| `Read <ticket-url>` or `Read this <ticket-url>` | Resolve one issue-tracker ticket and run it through preview. Use direct mode for a new run. |
+| `Read <ticket-id-or-url>` or `Read this <ticket-id-or-url>` | Resolve the primary ticket, use any additional input if supplied, and continue through preview by default. Use direct mode for a new run unless explicitly overridden. |
 | `Plan <run-id>` | In direct mode, prepare the ticket record with acceptance criteria and a test plan. In backlog mode, prepare the backlog. Stop before implementation. |
 | `Run <run-id> [PLAN-ID]` | Open or initialize the run. Execute the direct ticket or one eligible PLAN through preview. Continue the active PLAN first if there is one. |
 | `Resume <run-id>` | Read the saved state. Continue active work when possible. If a decision is pending, show the preview. If only prepared work is queued, report what is ready. |
@@ -17,7 +17,11 @@ These are natural-language instructions to the assistant. Start by reading `agen
 
 Use a run ID made of lowercase letters, digits, and hyphens. Choose a clear ID if the user supplies a new scope and requests work without naming a run. Ask for identification if several existing runs match or a supplied ID already belongs to different work. Treat a repeat request for the same scope as a continuation. An explicit plan-and-run request authorizes both actions.
 
-Apply the ticket shortcut only to a standalone request in one of the forms above for a single issue-tracker ticket. Honor explicit requests to summarize, inspect only, or plan only. Handle other links as ordinary read requests. Read the ticket before implementing. If it is inaccessible and its description is needed, ask the user to paste it. Reuse a run that matches the ticket's tracker identity and keep its saved mode. If none matches, choose a run ID and report it with the outcome.
+Apply the shortcut when the request starts with one of the forms above and identifies one primary issue-tracker ticket. If the request contains only the shortcut, proceed using the ticket and applicable project defaults. Optional context, requirements, constraints, or supporting files and links may follow on the same line or later lines. Use supplied input in the scope, sources, and planning or QA briefs as applicable. Apply the intake rules to material conflicts. Treat reads of other links or files as ordinary read requests.
+
+For a ticket ID, use the tracker configured in `agency/PROJECT.md` or one established by the project instructions or current context. A numeric reference such as `123` or `#123` needs an identified tracker and project or repository. If the ticket remains ambiguous, ask for the link or the missing tracker context. Read the ticket or an equivalent description provided by the user before implementing. Ask for the ticket text if access is unavailable and no equivalent description was supplied.
+
+Honor an explicit summary or inspect-only request as read-only. If the user asks for a plan only, use the planning workflow and stop at its deliverable. Otherwise, follow [agency-orchestrate](../.agents/skills/agency-orchestrate/SKILL.md) through the human preview or a blocker. Reuse a run that matches the ticket's tracker identity and keep its saved mode. If none matches, choose a run ID and report it with the outcome.
 
 If the item is `AWAITING_HUMAN`, route it through the preview decision before resuming execution or selecting another item. A direct run ends at `APPROVED`. Report an unknown or ineligible requested PLAN and its blocker before selecting any other work.
 

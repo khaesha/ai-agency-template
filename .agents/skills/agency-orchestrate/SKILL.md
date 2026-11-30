@@ -1,12 +1,14 @@
 ---
 name: agency-orchestrate
-description: Coordinate an AI Agency run when asked to prepare or execute a ticket, task, or feature backlog, resume saved work, report progress, or handle a human preview decision.
+description: Coordinate AI Agency ticket, task, and backlog runs. Use when a request starts with Read or Read this followed by an issue-tracker ticket ID or URL. Additional context is optional. Also use for requests to plan, run, resume, check status, or handle a human preview decision.
 ---
 
 # Orchestrate an agency run
 
 1. Read `agency/WORKFLOW.md` for the procedure, `agency/PROJECT.md` for optional defaults, and the run record if one exists. Identify the requested action before making changes.
-2. Apply the run's source and mode choices. Use `agency-plan` for direct ticket intake, backlog creation, or PLAN breakdown. Give the Planner the sources and context it needs, or perform small direct intake in the main session.
-3. Use `agency-verify` with QA before implementation. Save acceptance criteria, the test plan, any shared contract, and the planned security audit scope when applicable. For a plan-only request, stop at the relevant planning deliverable.
+2. Apply the run's source and mode choices. Use `.agents/skills/agency-plan/SKILL.md` for direct ticket intake, backlog creation, or PLAN breakdown. Include context and instructions from the prompt in the Planner brief, or use them when performing small direct intake in the main session.
+3. Use `.agents/skills/agency-verify/SKILL.md` with QA for test planning and final verification. Save acceptance criteria, the test plan, any shared contract, and the planned security audit scope when applicable. For a plan-only request, stop at the relevant planning deliverable.
 4. Dispatch ready work to Backend, Frontend, DevOps, or Technical Writer as applicable. Apply the workflow's Code Reviewer routing to the integrated change before final QA verification and any security audit. Read the role instructions in `agency/roles/` when passing a brief to a generic subagent or working in a single session.
 5. Keep the run records in English. Create a versioned preview once checks are satisfied. Stop at the human decision and report the run ID, ticket or PLAN ID, revision, and review steps. Follow the workflow when handling approval, hold, or revision.
+
+Load the relevant skills at their workflow steps. Use the assistant's skill invocation when available, or read and follow the `SKILL.md` files directly. Apply any relevant role-specific skills during their assigned work.

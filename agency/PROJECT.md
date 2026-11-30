@@ -5,6 +5,7 @@ Edit this file as needed. Every entry is optional. Leave a value blank or set it
 | Setting | Default |
 | --- | --- |
 | Intake mode | `auto` (`direct` for one reviewable item, `backlog` for several) |
+| Issue tracker for ticket IDs (tracker and project or repository) | |
 | Ticket, task, or existing plan | |
 | Product requirements or feature brief | |
 | Architecture or technical constraints | |

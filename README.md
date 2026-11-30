@@ -112,15 +112,22 @@ Use a ticket ID or link when the assistant can read the tracker. If access is un
 
 ### Start from a single ticket
 
-With the project's AI Agency instructions loaded, send the ticket link in one line.
+With the project's AI Agency instructions loaded, `Read <ticket-id-or-url>` or `Read this <ticket-id-or-url>` is enough to start the workflow.
 
 ```text
-Read <ticket-url>
+Read APP-123
 ```
 
-`Read this <ticket-url>` works the same way. The assistant reads the ticket, chooses or reuses a run ID, prepares the acceptance criteria and test plan, and carries out implementation and QA before stopping at the human preview. If the ticket is inaccessible, paste its description.
+If you have context, constraints, or references to add, put them on the same line or below the command.
 
-For a read-only request, use `Summarize <ticket-url>`. To review the plan before implementation, use `Plan empty-table using <ticket-url>`, then send `Run empty-table` when ready. If your assistant needs help loading the AI Agency instructions, ask it to read the installed `AGENTS.md` or `agency/AGENTS.md` before using the shortcut.
+```text
+Read APP-123
+Use docs/booking-rules.md as a reference. Keep the existing API contract.
+```
+
+The assistant loads `agency-orchestrate`, uses the extra input for planning and verification, and runs the ticket through the human preview by default. For IDs, configure the tracker and project or repository in `agency/PROJECT.md` if the assistant cannot infer them from the project. Use a full link to identify an ambiguous ticket. If the ticket is inaccessible, paste its description.
+
+For a read-only request, use `Summarize <ticket-id-or-url>`. To review the plan before implementation, add `Plan only` to the `Read` request or use `Plan empty-table using <ticket-id-or-url>`. Then send `Run <run-id>` when ready. If your assistant does not load the installed Agency instructions automatically, add `Load the installed AI Agency instructions from AGENTS.md or agency/AGENTS.md and follow the workflow.` after the ticket command.
 
 ### Start from a feature or an existing plan
 
