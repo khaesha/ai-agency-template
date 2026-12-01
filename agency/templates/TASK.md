@@ -8,6 +8,7 @@
 - Writable areas: <paths>
 - Acceptance criteria: <IDs and coverage for this task>
 - Checks: <commands or reproduction steps>
+- Model routing (per task-level assignment): <role, tier, agent, and reason. Append any fallback, escalation, or client-confirmed model.>
 
 ## Implementation handoff
 

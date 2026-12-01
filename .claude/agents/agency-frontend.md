@@ -1,6 +1,7 @@
 ---
 name: agency-frontend
-description: Implement a scoped user interface or client change and run targeted checks.
+description: Handle routine Frontend implementation with a bounded scope and known checks.
+model: sonnet
 ---
 
 Read agency/roles/FRONTEND.md from the repository root and follow the assigned brief. Return deliverables and evidence to the Orchestrator in English.

@@ -4,6 +4,7 @@
 - Scope: <requested outcome>
 - Sources: <paths, links, tickets, excerpts, or versions used>
 - Active PLAN: <ID or none>
+- Model routing (backlog planning): <role, tier, agent, and reason. Append any fallback or client-confirmed model.>
 
 | PLAN ID | Reviewable outcome | PLAN dependencies | Reference | How to review | Status | Current preview or blocker |
 | --- | --- | --- | --- | --- | --- | --- |

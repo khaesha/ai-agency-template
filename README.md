@@ -175,6 +175,25 @@ During planning, the assistant checks whether the planned change would make exis
 
 The Orchestrator routes integrated changes to Code Reviewer before final QA and any security audit when the change materially affects a shared contract, data migration, or design across modules. You can also request it with `Run <run-id> with a code review`. The preview records the reviewed version and any findings.
 
+### Route roles to different models
+
+Choose the Orchestrator's model in your client, then start the workflow as usual with a request such as `Read <ticket-id-or-url>`. The Orchestrator selects models for each assignment using the [model routing rules](agency/WORKFLOW.md#model-routing).
+
+| Role | Routing |
+| --- | --- |
+| Backend, Frontend, DevOps, Technical Writer, and QA | Use Standard for bounded work and Advanced for complex or higher-risk assignments. Choose QA's tier separately for test planning and verification. |
+| Planner, Code Reviewer, and Security Audit | Use Advanced when the role runs as a subagent. The Orchestrator can plan a small direct ticket in the main session. |
+
+| Client | Agent definitions | Standard model | Advanced model |
+| --- | --- | --- | --- |
+| Codex | `.codex/agents/` | `gpt-6.2-sol` | `gpt-6.2-astra` |
+| Claude Code | `.claude/agents/` | `sonnet` | `opus` |
+| Gemini CLI | `.gemini/agents/` | `gemini-3-flash-preview` | `gemini-3.1-pro-preview` |
+
+Copy the client integration during installation or use [Update an existing installation](#update-an-existing-installation) with the updated template. Each variant uses the same shared role file. You can edit the `model` field in the installed agent definitions to match the models available on your account.
+
+The Orchestrator records the choice, reason, and any escalation or fallback in the relevant run record. A standalone read-only audit reports the route with its findings.
+
 ### Request a security audit
 
 During planning, the Orchestrator records why an audit applies and what it should cover in the ticket or selected PLAN. QA includes applicable security acceptance criteria in the test plan. The preview records the exact version Security Audit reviewed, its findings, and the status of each fix. Changes that affect the audit evidence trigger a follow-up review of the affected scope before preview. To request a standalone, read-only review, provide the scope in a prompt.
