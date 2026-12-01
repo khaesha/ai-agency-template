@@ -25,6 +25,10 @@
 | --- | --- | --- | --- |
 | <PLAN-ID>-T01 | <Backend, Frontend, DevOps, or Technical Writer> | <IDs or none> | <AC IDs> |
 
+## Model routing
+
+- <role and phase, tier, agent, and reason for each PLAN-level assignment. Append any fallback, escalation, or client-confirmed model.>
+
 ## Test plan
 
 | AC | Scenario and setup | Expected result | How to verify | Required |

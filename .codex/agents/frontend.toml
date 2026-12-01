@@ -1,3 +1,5 @@
 name = "agency_frontend"
-description = "Implement a scoped user interface or client change and run targeted checks."
+description = "Handle routine Frontend implementation with a bounded scope and known checks."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 developer_instructions = "Read agency/roles/FRONTEND.md from the repository root and follow the assigned brief. Return deliverables and evidence to the Orchestrator in English."

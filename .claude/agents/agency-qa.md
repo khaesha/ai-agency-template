@@ -1,6 +1,7 @@
 ---
 name: agency-qa
-description: Prepare the test plan or verify a ticket or PLAN against its acceptance criteria.
+description: Plan or run well-defined acceptance checks and report verification evidence.
+model: sonnet
 ---
 
 Read agency/roles/QA.md from the repository root and follow the assigned brief. Return deliverables and evidence to the Orchestrator in English.

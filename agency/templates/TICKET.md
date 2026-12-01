@@ -25,6 +25,10 @@
 
 - DevOps handoff (when deployment changes): <affected environments, validation evidence and gaps, rollout success check, and rollback or recovery trigger and steps>
 
+## Model routing
+
+- <role and phase or implementation step, tier, agent, and reason. Append any fallback, escalation, or client-confirmed model.>
+
 ## Test plan
 
 | AC | Scenario and setup | Expected result | How to verify | Required |
