@@ -35,6 +35,8 @@ A `Plan` request stops after the test plan in direct mode or after the backlog i
 
 Copying `agency/` also brings the [Ponytail skill](agency/skills/ponytail/SKILL.md) and its [license](agency/skills/ponytail/LICENSE). The [upstream metadata](agency/skills/ponytail/upstream.json) records the bundled version. Backend, Frontend, and DevOps apply the bundled skill in `full` mode by default, including in single-session runs. It works without a separate Ponytail installation. If the bundled file cannot be read, restore it before resuming the blocked implementation.
 
+The bundle also includes [SimpleEnglish](agency/skills/simple-english/SKILL.md). Technical Writer applies Plain mode by default to English documentation. Other roles can use it for [specific English deliverables](agency/WORKFLOW.md#simpleenglish-for-english-deliverables). Use Strict mode when explicitly requested for ASD-STE100. The skill works directly from the bundled files.
+
 | Assistant | Setup | How to start |
 | --- | --- | --- |
 | Codex | Use `AGENTS.md` and shared skills. Copy `.codex/agents/` to enable the named roles. | Use the portable prompt below or select the `agency-orchestrate` skill. |
@@ -58,7 +60,7 @@ Populate agency/PROJECT.md with verified paths, commands, and conventions.
 Update role or skill files where <project_name> needs a recurring change in responsibilities or procedure.
 ```
 
-1. Use the template's README as the guide. Extract an archive outside the destination project, then copy the shared workflow and the adapters for the requested assistant. Include the template's `LICENSE` as `agency/LICENSE` in the destination and treat it as an installed path in the checks below. Use the current assistant's adapters if it is supported and none were requested. Keep the archive, the template README, and `.github/workflows/update-ponytail.yml` with the source template.
+1. Use the template's README as the guide. Extract an archive outside the destination project, then copy the shared workflow and the adapters for the requested assistant. Include the template's `LICENSE` as `agency/LICENSE` in the destination and treat it as an installed path in the checks below. Use the current assistant's adapters if it is supported and none were requested. Keep the archive, the template README, and `.github/workflows/update-bundled-skills.yml` with the source template.
 2. Check destination paths before copying. Preserve existing project files and report conflicting paths. If a project file already occupies the root `AGENTS.md`, install the template's instructions as `agency/AGENTS.md`. Add an import of that copy to any newly installed `CLAUDE.md` or `GEMINI.md` alongside its import of the project's root `AGENTS.md`. Preserve any existing `CLAUDE.md` and `GEMINI.md`. When the assistant needs help loading the Agency instructions, ask it to read the installed `AGENTS.md` or `agency/AGENTS.md`, or use the portable workflow prompt below.
 3. In the destination `.gitignore`, add or update one block between `# BEGIN AI Agency` and `# END AI Agency`. Preserve the rest of the file. Add a root-relative rule for each installed file, including `/agency/INSTALLATION.json`. Include any new instruction files and keep previous AI Agency entries on reruns without duplicating them. Use file paths so project files in shared directories remain eligible for commits. Add the rules before writing new files.
 4. When adaptation is requested, read the destination project instructions, code layout, and existing scripts or configuration. Fill `agency/PROJECT.md` with paths, commands, and conventions confirmed in the repository. Leave unverified entries blank. Update installed roles or skills where a recurring project responsibility or procedure needs it. Include any new Agency file in the ignore block before writing it.
@@ -214,13 +216,13 @@ Apply improvement empty-table TICKET IMP-01
 
 For a backlog run, use the PLAN ID in place of `TICKET`. See [agency/WORKFLOW.md](agency/WORKFLOW.md#5-workflow-improvement-review) for the review and apply rules.
 
-## Update the bundled Ponytail skill
+## Update the bundled skills
 
-The [update workflow](.github/workflows/update-ponytail.yml) belongs in the template repository. It checks the latest stable release every Monday at 02:17 UTC (09:17 WIB). A change to the skill or license opens a pull request with the files and updated upstream metadata.
+The [update workflow](.github/workflows/update-bundled-skills.yml) belongs in the template repository. It checks the latest stable releases of Ponytail and SimpleEnglish every Monday at 02:17 UTC (09:17 WIB). Each changed bundle gets its own pull request with the updated files and upstream metadata. The SimpleEnglish check includes its Markdown references.
 
 1. In **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests**. The workflow uses this setting to open pull requests.
-2. Once the workflow is on the default branch, open **Actions → Check Ponytail updates → Run workflow** to check on demand.
-3. Review the skill and license against the linked upstream release. Merge the pull request when the changes are acceptable. Build the next distribution archive from the merged commit.
+2. Once the workflow is on the default branch, open **Actions → Check bundled skill updates → Run workflow** to check on demand.
+3. Review the skill, any references, and the license against the linked upstream release. Merge the pull request when the changes are acceptable. Build the next distribution archive from the merged commit.
 
 ## Where to look
 
@@ -230,6 +232,7 @@ The [update workflow](.github/workflows/update-ponytail.yml) belongs in the temp
 | [agency/WORKFLOW.md](agency/WORKFLOW.md) | Intake, execution, QA, and review rules. |
 | `agency/roles/` | Shared role instructions for all assistants. |
 | `agency/skills/ponytail/` | Bundled implementation skill used by Backend, Frontend, and DevOps. |
+| `agency/skills/simple-english/` | Bundled writing skill used by Technical Writer for English documentation. |
 | `.agents/skills/` | Shared orchestration, planning, and verification skills. |
 | `agency/templates/` | Markdown formats used to write run records. |
 | `agency/runs/<run-id>/` | Ticket or backlog, work evidence, and preview history. Created when you start a run. |
@@ -240,6 +243,11 @@ Client documentation [Codex subagents](https://learn.chatgpt.com/docs/agent-conf
 
 The original template files are available under the MIT License. You may use, modify, and redistribute them, including commercially, by retaining the copyright and permission notices in copies or substantial portions. [Template license](LICENSE)
 
-Bundled third-party skills follow their upstream licenses. Keep each skill's license and required notices with the files. For example, the bundled Ponytail skill carries a separate MIT license with DietrichGebert's copyright notice. [Ponytail license](agency/skills/ponytail/LICENSE) · [Bundled version](agency/skills/ponytail/upstream.json)
+Bundled third-party skills follow their upstream licenses. Keep each skill's license and required notices with the files.
+
+| Skill | Upstream license | Bundled version |
+| --- | --- | --- |
+| Ponytail | [MIT, DietrichGebert](agency/skills/ponytail/LICENSE) | [upstream.json](agency/skills/ponytail/upstream.json) |
+| SimpleEnglish | [MIT, AminBlg](agency/skills/simple-english/LICENSE) | [upstream.json](agency/skills/simple-english/upstream.json) |
 
 Before adding, updating, or redistributing a third-party skill, verify the license and notices for the exact upstream version. Confirm permission directly with the original rights holder if the license is missing, unclear, or does not cover the intended use, modification, or redistribution.

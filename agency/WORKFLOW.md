@@ -25,6 +25,20 @@ Honor an explicit summary or inspect-only request as read-only. If the user asks
 
 If the item is `AWAITING_HUMAN`, route it through the preview decision before resuming execution or selecting another item. A direct run ends at `APPROVED`. Report an unknown or ineligible requested PLAN and its blocker before selecting any other work.
 
+## SimpleEnglish for English deliverables
+
+[Technical Writer](roles/TECHNICAL-WRITER.md) applies the [bundled SimpleEnglish skill](skills/simple-english/SKILL.md) by default when writing or revising English documentation, including in single-session runs. For other roles, apply it in the main session or include the skill path and the intended deliverable in the role brief when clearer English would help the reader.
+
+| Role | Example deliverables |
+| --- | --- |
+| Orchestrator or Planner | Preview summaries, stakeholder questions, or acceptance criteria. |
+| DevOps | Deployment or rollback instructions and incident summaries. |
+| QA | Bug reproduction steps or test results. |
+| Frontend or Backend | User-facing interface text, error messages, or API guidance for integrators. |
+| Code Reviewer or Security Audit | Finding impact and remediation. Preserve severity, evidence, and certainty. |
+
+Apply Plain mode to the assigned prose. Use Strict mode when the user explicitly requests Simplified Technical English (ASD-STE100). Preserve technical terms, commands, identifiers, exact quotes, and the meaning and certainty of requirements. Keep the required output format and follow the project's terminology and style.
+
 ## 1. Intake
 
 1. Read the current request, project instructions, and available inputs. Apply per-run overrides to `agency/PROJECT.md`. Ignore blank or `N/A` values. For a continuing run, use its recorded mode, sources, and decisions unless the user explicitly revises the scope. A ticket, task text, external link, or existing plan can be the only input. Find the relevant code and tests for implementation context when available.
