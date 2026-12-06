@@ -39,10 +39,10 @@ The bundle also includes [SimpleEnglish](agency/skills/simple-english/SKILL.md).
 
 | Assistant | Setup | How to start |
 | --- | --- | --- |
-| Codex | Use `AGENTS.md` and shared skills. Copy `.codex/agents/` to enable the named roles. | Use the portable prompt below or select the `agency-orchestrate` skill. |
-| Claude Code | Copy `.claude/agents/` and `.claude/skills/` for native roles and skill commands. Use `AGENTS.md` or copy the supplied `CLAUDE.md`, which imports it. If you have a `CLAUDE.md`, add `@AGENTS.md` there if it does not already load the shared instructions. | Use the portable prompt or invoke `/agency-orchestrate` followed by the action and input. |
-| Gemini CLI | Use `GEMINI.md`, which imports `AGENTS.md`. If you already use `GEMINI.md`, add `@./AGENTS.md` if needed. Copy `.gemini/agents/` to enable the named roles. Gemini CLI can discover the shared skills in `.agents/skills/`. | Use the portable prompt. In an interactive session, `/skills list` shows the discovered skills. |
-| Other repo-aware assistants | Use the shared files from step 1. | Use the portable prompt to load the workflow by path. |
+| Codex | Use `AGENTS.md` and shared skills. Copy `.codex/agents/` to enable the named roles. | Use an [Agency prompt](#2-choose-a-starting-point) or select the `agency-orchestrate` skill. |
+| Claude Code | Copy `.claude/agents/` and `.claude/skills/` for native roles and skills. Use `AGENTS.md` or copy the supplied `CLAUDE.md`, which imports it. If you have a `CLAUDE.md`, add `@AGENTS.md` there if it does not already load the shared instructions. | Use an [Agency prompt](#2-choose-a-starting-point). |
+| Gemini CLI | Use `GEMINI.md`, which imports `AGENTS.md`. If you already use `GEMINI.md`, add `@./AGENTS.md` if needed. Copy `.gemini/agents/` to enable the named roles. Gemini CLI can discover the shared skills in `.agents/skills/`. | Use an [Agency prompt](#2-choose-a-starting-point). |
+| Other repo-aware assistants | Use the shared files from step 1. | Load the installed Agency instructions and use an [Agency prompt](#2-choose-a-starting-point). |
 
 Use the same prompt with or without custom agents. A chat-only assistant needs the relevant files or excerpts pasted or attached. It can draft plans and review supplied evidence. Applying changes and running checks require workspace access or a person to do those steps.
 
@@ -61,7 +61,7 @@ Update role or skill files where <project_name> needs a recurring change in resp
 ```
 
 1. Use the template's README as the guide. Extract an archive outside the destination project, then copy the shared workflow and the adapters for the requested assistant. Include the template's `LICENSE` as `agency/LICENSE` in the destination and treat it as an installed path in the checks below. Use the current assistant's adapters if it is supported and none were requested. Keep the archive, the template README, and `.github/workflows/update-bundled-skills.yml` with the source template.
-2. Check destination paths before copying. Preserve existing project files and report conflicting paths. If a project file already occupies the root `AGENTS.md`, install the template's instructions as `agency/AGENTS.md`. Add an import of that copy to any newly installed `CLAUDE.md` or `GEMINI.md` alongside its import of the project's root `AGENTS.md`. Preserve any existing `CLAUDE.md` and `GEMINI.md`. When the assistant needs help loading the Agency instructions, ask it to read the installed `AGENTS.md` or `agency/AGENTS.md`, or use the portable workflow prompt below.
+2. Check destination paths before copying. Preserve existing project files and report conflicting paths. If a project file already occupies the root `AGENTS.md`, install the template's instructions as `agency/AGENTS.md`. Add an import of that copy to any newly installed `CLAUDE.md` or `GEMINI.md` alongside its import of the project's root `AGENTS.md`. Preserve any existing `CLAUDE.md` and `GEMINI.md`. When the assistant needs help loading the Agency instructions, ask it to read the installed `AGENTS.md` or `agency/AGENTS.md`.
 3. In the destination `.gitignore`, add or update one block between `# BEGIN AI Agency` and `# END AI Agency`. Preserve the rest of the file. Add a root-relative rule for each installed file, including `/agency/INSTALLATION.json`. Include any new instruction files and keep previous AI Agency entries on reruns without duplicating them. Use file paths so project files in shared directories remain eligible for commits. Add the rules before writing new files.
 4. When adaptation is requested, read the destination project instructions, code layout, and existing scripts or configuration. Fill `agency/PROJECT.md` with paths, commands, and conventions confirmed in the repository. Leave unverified entries blank. Update installed roles or skills where a recurring project responsibility or procedure needs it. Include any new Agency file in the ignore block before writing it.
 5. [Record the source](#record-installed-file-sources) for every successfully installed, template-owned file. Use the original template bytes for files adapted during install. Preserve existing entries on reruns unless the update rules establish a new baseline.
@@ -133,13 +133,13 @@ For a read-only request, use `Summarize <ticket-id-or-url>`. To review the plan 
 
 ### Start from a feature or an existing plan
 
+With the Agency instructions loaded, use `Orchestrate:` followed by the action and context. The input can start on the same line or below the prefix.
+
 ```text
-Read .agents/skills/agency-orchestrate/SKILL.md and follow the workflow.
-Plan account-settings in backlog mode using docs/account-settings.md and the
-existing code. Keep the scope in that document. Prepare only.
+Orchestrate: Plan account-settings in backlog mode using docs/account-settings.md.
 ```
 
-Once the backlog is available, send `Run account-settings.` for the next eligible PLAN, or `Run account-settings PLAN-002.` for a specific one whose dependencies are ready. You can combine planning and execution with `Plan and run account-settings.` when the source is already configured or named in the prompt.
+With context alone, such as `Orchestrate: Use docs/account-settings.md and the existing code.`, the assistant plans the work and stops before implementation. When you are ready for the next eligible PLAN, send `Orchestrate: Run account-settings` or `Run account-settings` to continue through human preview. Name a specific PLAN with `Run account-settings PLAN-002` when its dependencies are ready. You can combine both steps with `Orchestrate: Plan and run account-settings` when the source is already configured or named in the prompt.
 
 ## 3. Review, revise, or resume
 
@@ -176,6 +176,16 @@ The Orchestrator coordinates the work, updates the run records, and waits for yo
 During planning, the assistant checks whether the planned change would make existing documentation inaccurate. For example, changing an API response can require an update to its documented example even if the ticket only mentions the API. The documentation task and its acceptance criterion go into the same ticket or selected PLAN. QA checks that criterion, and the Orchestrator records the result in the same preview.
 
 The Orchestrator routes integrated changes to Code Reviewer before final QA and any security audit when the change materially affects a shared contract, data migration, or design across modules. You can also request it with `Run <run-id> with a code review`. The preview records the reviewed version and any findings.
+
+### Delegate to a specific role
+
+Use `Delegate to <role>: <context input>` for a focused assignment.
+
+```text
+Delegate to QA: Verify the current diff against APP-123 and report the findings.
+```
+
+The Orchestrator chooses the agent tier and returns the role's result. When the assignment belongs to an existing run, it records the result there and follows the run's verification and human decision rules.
 
 ### Route roles to different models
 
