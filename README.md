@@ -29,7 +29,7 @@ A `Plan` request stops after the test plan in direct mode or after the backlog i
 ## 1. Add the template to your project
 
 1. Extract the archive and copy `agency/` and `.agents/` into the root of the repository or workspace where you want to work. Copy the template's `LICENSE` to `agency/LICENSE` in the destination. Copy `AGENTS.md` if the project has no file at that path. For a shared installation, you can also add its **AI Agency workflow** section to the instructions you already use. Preserve existing project instructions and check for path conflicts before copying. For a local installation, apply the `.gitignore` rules below. Keep this README and `scripts/installation.py` with the source template.
-2. Open that root in your assistant. The table below shows the optional files for native agent integration. Review the files before enabling them or granting workspace trust.
+2. Open that root in your assistant and follow the [assistant setup](#set-up-an-assistant). Review the files before enabling them or granting workspace trust.
 3. Edit [agency/PROJECT.md](agency/PROJECT.md) if you want reusable defaults for sources, code areas, test commands, or preview steps. You can leave the defaults as supplied and specify everything needed for a single run in your prompt.
 4. [Record the installed files and their source versions](#record-installed-file-sources) for future updates.
 
@@ -39,18 +39,22 @@ Copying `agency/` also brings the [Ponytail skill](agency/skills/ponytail/SKILL.
 
 The bundle also includes [SimpleEnglish](agency/skills/simple-english/SKILL.md). Technical Writer applies Plain mode by default to English documentation. Other roles can use it for [specific English deliverables](agency/WORKFLOW.md#simpleenglish-for-english-deliverables). Use Strict mode when explicitly requested for ASD-STE100. The skill works directly from the bundled files.
 
-| Assistant | Setup | How to start |
-| --- | --- | --- |
-| Codex | Use `AGENTS.md` and shared skills. Copy `.codex/agents/` to enable the named roles. | Use an [Agency prompt](#2-choose-a-starting-point) or select the `agency-orchestrate` skill. |
-| Claude Code | Copy `.claude/agents/` and `.claude/skills/` for native roles and skills. Use `AGENTS.md` or copy the supplied `CLAUDE.md`, which imports it. If you have a `CLAUDE.md`, add `@AGENTS.md` there if it does not already load the shared instructions. | Use an [Agency prompt](#2-choose-a-starting-point). |
-| Gemini CLI | Use `GEMINI.md`, which imports `AGENTS.md`. If you already use `GEMINI.md`, add `@./AGENTS.md` if needed. Copy `.gemini/agents/` to enable the named roles. Gemini CLI can discover the shared skills in `.agents/skills/`. | Use an [Agency prompt](#2-choose-a-starting-point). |
-| Other repo-aware assistants | Use the shared files from step 1. | Load the installed Agency instructions and use an [Agency prompt](#2-choose-a-starting-point). |
+### Set up an assistant
 
-Use the same prompt with or without custom agents. A chat-only assistant needs the relevant files or excerpts pasted or attached. It can draft plans and review supplied evidence. Applying changes and running checks require workspace access or a person to do those steps.
+Keep the shared workflow in `agency/` and the shared workflow skills in `.agents/skills/`. Use the setup below for each assistant you want to use. A project-owned root `AGENTS.md` can contain the Agency instructions or point to the separate copy in `agency/AGENTS.md`.
+
+| Assistant | Project instructions | Optional native integration |
+| --- | --- | --- |
+| Codex | Use the root `AGENTS.md`. If the Agency instructions are in `agency/AGENTS.md`, add a line to the root file asking Codex to read it for Agency commands. | `.codex/agents/` for named roles. |
+| Claude Code | Use the supplied `CLAUDE.md` or add the missing `@AGENTS.md` import to the existing root file. If the Agency instructions are separate and still need to be loaded, add `@agency/AGENTS.md`. | `.claude/agents/` for named roles and `.claude/skills/` for native skills. |
+| Gemini CLI | Use the supplied `GEMINI.md` or add the missing `@./AGENTS.md` import to the existing root file. If the Agency instructions are separate and still need to be loaded, add `@./agency/AGENTS.md`. | `.gemini/agents/` for named roles. Gemini CLI can discover the shared skills in `.agents/skills/`. |
+| Other repo-aware assistants | Ask the assistant to read the installed Agency instructions and use the shared files. | |
+
+Use the same [Agency prompts](#2-choose-a-starting-point) with or without custom agents. In Codex, you can also select the `agency-orchestrate` skill. A chat-only assistant needs the relevant files or excerpts pasted or attached. It can draft plans and review supplied evidence. Applying changes and running checks require workspace access or a person to do those steps.
 
 ### Install with an AI assistant
 
-Open the destination project in an assistant with workspace access. Replace `<project_name>` with the destination project name and `<template-path-or-archive>` with the source path.
+Open the destination project in an assistant with workspace access. Replace `<project_name>` with the destination project name and `<template-path-or-archive>` with the source path. If the project already uses another assistant, see [Add or switch assistants in an existing project](#add-or-switch-assistants-in-an-existing-project).
 
 ```text
 Install AI Agency in this <project_name> from <template-path-or-archive>.
@@ -62,7 +66,7 @@ Populate agency/PROJECT.md with verified paths, commands, and conventions.
 Update role or skill files where <project_name> needs a recurring change in responsibilities or procedure.
 ```
 
-1. Use the template's README as the guide. Extract an archive outside the destination project, then copy the shared workflow and the adapters for the requested assistant. Include the template's `LICENSE` as `agency/LICENSE` in the destination and treat it as an installed path in the checks below. Use the current assistant's adapters if it is supported and none were requested. Keep the archive, the template README, and `.github/workflows/update-bundled-skills.yml` with the source template.
+1. Use the template's README as the guide. Extract an archive outside the destination project, then copy the shared workflow and the adapters for each requested assistant. Include the template's `LICENSE` as `agency/LICENSE` in the destination and treat it as an installed path in the checks below. Use the current assistant's adapters if it is supported and none were requested. Keep the archive, the template README, and `.github/workflows/update-bundled-skills.yml` with the source template.
 2. Check destination paths before copying. Preserve existing project files and report conflicting paths. If a project file already occupies the root `AGENTS.md`, install the template's instructions as `agency/AGENTS.md`. Add an import of that copy to any newly installed `CLAUDE.md` or `GEMINI.md` alongside its import of the project's root `AGENTS.md`. Preserve any existing `CLAUDE.md` and `GEMINI.md`. When the assistant needs help loading the Agency instructions, ask it to read the installed `AGENTS.md` or `agency/AGENTS.md`.
 3. In the destination `.gitignore`, add or update one block between `# BEGIN AI Agency` and `# END AI Agency`. Preserve the rest of the file. Add a root-relative rule for each installed file, including `/agency/INSTALLATION.json` and `/agency/TOKEN-USAGE.md`. Include any new instruction files and keep previous AI Agency entries on reruns without duplicating them. Use file paths so project files in shared directories remain eligible for commits. Add the rules before writing new files.
 4. When adaptation is requested, read the destination project instructions, code layout, and existing scripts or configuration. Fill `agency/PROJECT.md` with paths, commands, and conventions confirmed in the repository. Leave unverified entries blank. Update installed roles or skills where a recurring project responsibility or procedure needs it. Include any new Agency file in the ignore block before writing it.
@@ -88,6 +92,26 @@ Preserve run history and local adaptations that still fit the project.
 4. Keep the project's installed `agency/PROJECT.md` and refresh individual defaults only as described in the next step. Preserve `agency/runs/`, `agency/TOKEN-USAGE.md`, and the project's own assistant instructions and imports. Initialize a missing token log when the update includes token logging. Copy the source template's `LICENSE` to `agency/LICENSE` if it is missing and follow the [license and notice rules](#license) for bundled third-party updates.
 5. Within the requested scope, review the destination's current instructions, code layout, scripts, tests, and configuration against its installed roles and skills, including files that received no template changes. Update responsibilities or handoffs in `agency/roles/` and repeatable procedures in Agency-owned skills when the repository confirms a recurring need. Update only relevant stale or missing entries in `agency/PROJECT.md` with verified paths, commands, or conventions. Preserve local adaptations that still apply. Keep ticket-specific details in the run and leave paths with unresolved merge conflicts for review.
 6. [Record the new source](#record-installed-file-sources) only for paths whose upstream changes were successfully applied or verified as present. Keep the previous entries for local-only adaptations, skipped paths, and unresolved conflicts. For a local installation, verify the added and updated paths, including the manifest, with `git check-ignore` and `git ls-files -- <paths>`. Leave the index untouched. Summarize the changes, cite the repository evidence for each adaptation, and report unresolved conflicts or missing baselines.
+
+### Add or switch assistants in an existing project
+
+Use the same setup when adding Claude Code or Gemini CLI to a Codex project, adding Codex to a Claude Code or Gemini CLI project, or switching between Claude Code and Gemini CLI. Choose the assistants you want to use from the [setup table](#set-up-an-assistant).
+
+- **First AI Agency installation.** Use the [installation prompt](#install-with-an-ai-assistant) and add `Set up <target-assistants> using the "Set up an assistant" section of the template README.` Specify every assistant you want to configure. Inspect the existing `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` before adding files or imports.
+- **Project with AI Agency.** If the target assistant already loads the shared instructions and has the integrations you need, open the project in that assistant. Otherwise, use the scoped update prompt below with the template checkout or archive. Keep the previous assistant's setup so you can switch back.
+
+Put shared project rules such as test commands and coding conventions in the root `AGENTS.md` if the target assistant cannot already read them. Keep assistant-specific rules in their own files. Add only missing imports or workflow references to project-owned instruction files. Apply the installation or update rules for `.gitignore` and source tracking to the new template-owned files.
+
+```text
+Update the existing AI Agency installation in this project from <template-path-or-archive>.
+Follow the README's update rules and limit the change to setup for <target-assistants>.
+Use the README's assistant setup table. Check the existing instruction files and add only the missing shared rules, imports, or workflow references needed by the target assistants.
+Add the native files for the target assistants if requested. Keep the current assistant setup, agency/PROJECT.md, agency/runs/, and agency/TOKEN-USAGE.md.
+```
+
+Replace `<target-assistants>` with `Codex`, `Claude Code`, `Gemini CLI`, or a list. To enable named roles, add `Include the native agent files for the target assistants.`
+
+To continue a run, pause the previous assistant and open the same repository and worktree. Set up access to any ticket tracker or MCP server the run needs in the target assistant. Use `Status <run-id>` for a read-only check or `Resume <run-id>` to continue from the saved state in `agency/runs/<run-id>/`. Include any decisions or progress that were only recorded in the previous chat. If a preview is awaiting approval, `Resume` shows that preview.
 
 ### Record installed file sources
 
@@ -156,7 +180,7 @@ The assistant prepares acceptance criteria and a test plan before implementation
 | Resume a run in the same or a new session | `Resume empty-table.` |
 | Read progress without editing | `Status empty-table.` |
 
-Use the ID and revision shown in your preview. Approval by itself records your decision. A separate run request, or an explicit continuation in the same message, starts the next PLAN. You can switch assistants by opening the same workspace and resuming the same run ID.
+Use the ID and revision shown in your preview. Approval by itself records your decision. A separate run request, or an explicit continuation in the same message, starts the next PLAN. See [Add or switch assistants in an existing project](#add-or-switch-assistants-in-an-existing-project) for setup and handoff steps.
 
 The Orchestrator [loads context by action](agency/WORKFLOW.md#context-by-action). `Status` reads the relevant run records. `Resume` starts from the saved state and opens the instructions and evidence for the next incomplete phase.
 
