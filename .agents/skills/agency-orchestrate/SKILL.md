@@ -8,7 +8,7 @@ description: >-
 
 # Orchestrate an agency run
 
-1. Read `agency/WORKFLOW.md` for the procedure, `agency/PROJECT.md` for optional defaults, and the run record if one exists. Resolve `Orchestrate:` to the requested action or default to planning. For `Delegate to <role>:`, follow the targeted delegation rules and return the assignment result. Use the remaining steps for regular ticket and backlog runs.
+1. Start with the action table and **Context by action** in `agency/WORKFLOW.md`. Resolve `Orchestrate:` to the requested action or default to planning, then read the applicable sections and records. Follow the action's stopping point. Use the remaining steps for regular ticket and backlog runs.
 2. Apply the workflow's model routing to each role assignment and record the choice where the workflow specifies. For a standalone security audit, use the read-only action and report the route with the findings.
 3. Apply the run's source and mode choices. Use `.agents/skills/agency-plan/SKILL.md` for direct ticket intake, backlog creation, or PLAN breakdown. Include context and instructions from the prompt in the Planner brief, or use them when performing small direct intake in the main session.
 4. Use `.agents/skills/agency-verify/SKILL.md` with QA for test planning and final verification. Save acceptance criteria, the test plan, any shared contract, and the planned security audit scope when applicable. For a plan-only request, stop at the relevant planning deliverable.

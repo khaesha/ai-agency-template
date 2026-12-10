@@ -2,7 +2,7 @@
 
 ## Actions
 
-These are natural-language instructions to the assistant. Start by reading `agency/PROJECT.md` and checking whether the run already exists.
+These are natural-language instructions to the assistant. Resolve the action first, then load context for that action.
 
 | Action | Orchestrator behavior |
 | --- | --- |
@@ -14,6 +14,7 @@ These are natural-language instructions to the assistant. Start by reading `agen
 | `Resume <run-id>` | Read the saved state. Continue active work when possible. If a decision is pending, show the preview. If only prepared work is queued, report what is ready. |
 | `Status <run-id>` | Report state, the next eligible item, blockers, or the pending preview. Read only. |
 | `Security audit <scope>` | Route the Security Audit role using [model routing](#model-routing) and report the findings and selected route. Read only. |
+| `Record token usage <report or path>` | [Record the supplied usage](#record-token-usage) in the daily log. |
 | `Approve / Request changes / Hold <run-id> <item-id> <revision>` | Apply the explicit decision to the current preview using the rules below. |
 | `Apply improvement <run-id> <item-id> <proposal-id>` | Apply the named workflow change from the approved preview. Follow the improvement review rules below. |
 
@@ -37,9 +38,53 @@ If the item is `AWAITING_HUMAN`, route it through the preview decision before re
 
 ### Delegate a scoped task
 
-Use the role name or name stem from [model routing](#model-routing) and the context after `Delegate to <role>:`. The context can start on the same line or a later line. Ask for the role or task if it is missing or ambiguous. Read the corresponding role file and resolve any referenced ticket or plan. Include the scope, deliverable, relevant criteria, applicable checks, and any authorized writable areas in the brief. Use the existing model routing and fallback rules, including the main-session fallback when subagents are unavailable. Allow edits only as requested and within the role's responsibilities.
+Use the role name or name stem from [model routing](#model-routing) and the context after `Delegate to <role>:`. The context can start on the same line or a later line. Ask for the role or task if it is missing or ambiguous. Read the corresponding role file and resolve any referenced ticket or plan. Use the [role brief](#role-briefs-and-tool-output), routing, and fallback rules, including the main-session fallback when subagents are unavailable. Allow edits only as requested and within the role's responsibilities.
 
 For a task tied to an existing run, use its criteria and dependencies and record the route and evidence in the relevant work record. For changes within that run, follow its readiness, verification, and preview rules. If the item is awaiting a human decision, handle that decision before making changes. For standalone tasks, report the route and result in the response. A delegation request authorizes the specified assignment. Starting or advancing the rest of the workflow still follows the usual run and human decision rules.
+
+## Context by action
+
+Find headings with a targeted search such as `rg -n '^#{1,3} ' agency/WORKFLOW.md`, then read the applicable sections by range or heading. Read `agency/PROJECT.md` when planning, executing, delegating, or recording usage. Read each role file and skill at the step that needs it. Reuse sections already in context when the file version is unchanged. Load additional sections when the run reaches a new phase or needs more evidence.
+
+| Action | Sections and records to open |
+| --- | --- |
+| `Status` | [State and recovery](#state-and-recovery), current ticket or backlog and active PLAN as applicable, and the pending preview or blocker if needed to report it. |
+| `Resume` or continuation of `Run` | Start with [State and recovery](#state-and-recovery) and the saved status, decisions, and evidence for the active item. Open the next incomplete phase below or the linked preview when a decision is pending. Reopen sources when scope changed, evidence is stale, or a fact needs verification. |
+| New `Plan` or `Run`, including `Read` and `Orchestrate:` | Apply the relevant shortcut above. Open [Intake](#1-intake) and [Main session for small tickets](#main-session-for-small-tickets). Open [Prepare one review item](#2-prepare-one-review-item) for a direct ticket or a selected PLAN. Load [Implement and verify](#3-implement-and-verify) and [Preview and human decision](#4-preview-and-human-decision) when execution reaches those phases. |
+| `Delegate to` or `Security audit` | Open the applicable role and shared assignment sections below. For `Delegate to`, also open the scoped delegation rules. If the task belongs to a saved run, check its state, scope, and any pending decision. |
+| `Approve`, `Request changes`, or `Hold` | Open [Preview and human decision](#4-preview-and-human-decision) and the current review item and preview revision. Read implementation and verification sections if a recheck or revision is needed. Read [Workflow improvement review](#5-workflow-improvement-review) after approval. |
+| `Apply improvement` | Open [Workflow improvement review](#5-workflow-improvement-review), the approved preview, and the named target. |
+| `Record token usage` | Open [Record token usage](#record-token-usage), the supplied measurement, and the log format and affected date in `agency/TOKEN-USAGE.md`. |
+
+For any role assignment, read [Model routing](#model-routing), [Role briefs and tool output](#role-briefs-and-tool-output), and [Subagent limits](#subagent-limits). Use [SimpleEnglish](#simpleenglish-for-english-deliverables) when it applies. Open [Record token usage](#record-token-usage) when completed counters are available for a write-enabled action.
+
+## Role briefs and tool output
+
+- For every role assignment, include the requested outcome, relevant acceptance criteria (AC) IDs where available, applicable checks, and any authorized writable areas. Point to exact paths, headings, or ticket sections for the requirements, contracts, and evidence the role needs. Quote a short excerpt when the role cannot access the source. Include the version under review for QA and reviews. Ask each role to open only the relevant sections first and expand the search when a dependency, finding, or requirement calls for it.
+- For a follow-up to the same agent, send the changed files or diff reference, affected criteria, and remaining checks. For a new agent, also give the baseline and links to prior evidence needed for the assignment. Carry forward open findings and unchanged constraints. QA and reviewers inspect the actual changes and verify relevant evidence independently.
+- In the main session and in each role brief, request concise tool output. Use targeted searches, bounded file reads, and concise test or build reporters when available. Capture long diagnostic logs in scratch when needed and inspect relevant excerpts. Preserve the command's exit status when filtering its output. Summarize command, result, relevant failures, and evidence location or reproduction steps. Read more output if the excerpt omits evidence needed to diagnose a failure or support a verdict. Carry required evidence into the run record, and pass the next role a reference and the relevant findings.
+
+## Subagent limits
+
+The Orchestrator can run up to **2 subagents at a time** in its session and create up to **3 new subagents per run ID**. Apply these limits to every role assignment, including named and generic agents, targeted delegation, and follow-up work. For each limit, use the lowest nonnegative whole number among the workflow limit, `agency/PROJECT.md`, and the prompt. If either effective limit is `0`, do all role work in the main session. Only the Orchestrator dispatches subagents. Tell delegated roles to return any further delegation needs to the Orchestrator.
+
+- Before dispatch, check active assignments. An assignment starting or still in progress occupies one slot, including work given to a reused agent. When slots are full, wait for a result before dispatching more. Honor any lower client limit. Keep the existing dependency and workspace checks for parallel implementation.
+- Reuse an available agent from the same run when its role, model tier, and context fit. Reuse occupies a slot while the assignment runs. It uses no additional creation allowance. When no suitable agent is available and the creation limit is reached, do the assignment in the main session with the role instructions and record the fallback. Complete the applicable QA, review, and audit steps using the usual evidence rules.
+- For a saved run, keep one creation log in `agency/runs/<run-id>/SUBAGENTS.md`. Include the run's mode and primary source or scope so a repeat request can find the run even if intake stopped before the ticket or backlog was written. Record the role, task, and pending status before each spawn. Update that entry with the result and the agent ID when supplied. Count successful creations and any attempts still pending. Release a pending entry only if the client confirms that no agent was created. Keep successful entries after agents finish or close.
+- Read the log before any further dispatch for that run ID. `Plan`, `Run`, `Resume`, later PLANs, and preview revisions share the same creation allowance. For older runs without a log, recover prior creations from available routing records and client history. Use the main session when the prior count or active assignment state cannot be established. Verify that previous assignments have stopped before editing overlapping files.
+- For a standalone assignment or audit with no run ID, apply the same limits within that request and track usage in the session. Keep read-only requests read-only. If a read-only assignment belongs to a saved run and a new creation would require updating its log, use the main session or a suitable existing agent within the concurrency limit.
+
+## Main session for small tickets
+
+Use the main session by default for a direct ticket when the scope is clear, the change fits one code area with one implementation owner, the existing contracts are understood, and available checks cover the expected result. Use model routing for assignments that need Advanced reasoning, an applicable code review or security audit, or explicit delegation. A request for the [Codex QA pilot](#codex-qa-reasoning-pilot) authorizes the QA assignment if it qualifies, even on an otherwise single-session ticket.
+
+Apply the Planner, implementation, and QA role instructions and their required skills in the main session. Prepare the acceptance criteria and test plan before implementation, verify the actual changes, and save the evidence and preview as usual. Record the main-session route and label QA `single-session QA` in the preview when it runs there. Reassess the route when scope grows or findings trigger a review or audit. Keep verified evidence that still applies.
+
+## Record token usage
+
+At the end of a write-enabled Agency action, the Orchestrator records completed usage measurements already available for that work in [agency/TOKEN-USAGE.md](TOKEN-USAGE.md). Use its daily total and role breakdown, and match measurements to role assignments using the run record or client thread. Keep read-only actions read-only. If the client exposes usage only after the response or outside the assistant session, enter the report later with `Record token usage <report or path>`. Use the same action for a report pasted into the prompt. Allow the user to supply the measurement time, run ID, client, agent role, or measurement scope when the report omits them. Keep the work outcome independent of usage availability.
+
+For `Record token usage`, update only the log. From structured reports, read the usage fields and the metadata needed to identify the measurement. If the supplied report has no attributable, completed token measurement, identify the missing data and leave the log as is. If the log is missing, create it using the daily format and rules from the source template. Preserve existing entries when appending a measurement or adding a date section.
 
 ## SimpleEnglish for English deliverables
 
@@ -60,7 +105,7 @@ Apply Plain mode to the assigned prose. Use Strict mode when the user explicitly
 1. Read the current request, project instructions, and available inputs. Apply per-run overrides to `agency/PROJECT.md`. Ignore blank or `N/A` values. For a continuing run, use its recorded mode, sources, and decisions unless the user explicitly revises the scope. A ticket, task text, external link, or existing plan can be the only input. Find the relevant code and tests for implementation context when available.
 2. Record source references and the scope in English. Preserve original quotes and source material. If a tracker link is unavailable, use an equivalent description supplied by the user or ask for the missing text when necessary. For an incomplete ticket, use the repository for established conventions and current behavior. Record reversible assumptions. Ask a focused question only when unresolved ambiguity materially affects scope, expected behavior, a contract, compatibility, or a required check. Mark the affected item `BLOCKED` and proceed with independent in-scope work where possible.
 3. Respect an explicit `direct` or `backlog` selection. In `auto`, choose direct for one reviewable outcome, even when it touches multiple code areas. Choose backlog for several independently reviewable outcomes. If the user supplies an existing plan, reuse its requirements, tasks, and dependencies where applicable. Derive missing criteria or checks from the input and repo evidence.
-4. Apply [model routing](#model-routing) when delegating planning to the Planner. Use `agency-plan` to prepare the chosen format. For a small direct ticket, the Orchestrator can do this step in the main session using the same skill. Write the record using the matching template in `agency/templates/`.
+4. Use `agency-plan` to prepare the chosen format. Apply the [main-session default for small tickets](#main-session-for-small-tickets) or use [model routing](#model-routing) when delegating to the Planner. Write the record using the matching template in `agency/templates/`.
 
 | Mode | Run record under `agency/runs/<run-id>/` | Review item ID |
 | --- | --- | --- |
@@ -82,10 +127,10 @@ The Orchestrator owns run documents. Preserve existing IDs, history, and verifie
 
 ## 3. Implement and verify
 
-Apply [model routing](#model-routing) to assignments in this stage, including QA verification and follow-up reviews or audits.
+Use the selected [main-session route](#main-session-for-small-tickets) or apply [model routing](#model-routing) to assignments in this stage, including QA verification and follow-up reviews or audits.
 
 1. Before assigning implementation edits to Backend, Frontend, or DevOps, check that `agency/skills/ponytail/SKILL.md` is readable in the workspace. The bundled file is required, including in single-session mode. Apply Ponytail in `full` mode by default and pass any explicit user mode override in the role brief. If the file cannot be read, set the review item to `BLOCKED` before the affected edits and report the path. Resume implementation once the file is restored and readable.
-2. Give each implementation role the ticket or task path, scope, writable areas, applicable criteria, contracts, and checks. For direct work with one owner, pass `TICKET.md` as the brief. Run sequentially by default. Parallel work requires satisfied dependencies, disjoint write scopes, and a workspace that supports it. For deployment changes, record the [DevOps handoff](roles/DEVOPS.md) in the ticket or task and include it in the QA and any code review briefs.
+2. Use a [scoped role brief](#role-briefs-and-tool-output) for each implementation assignment. Use `TICKET.md` as the source for direct work. Run sequentially by default. Parallel work requires satisfied dependencies, disjoint write scopes, and a workspace that supports it. For deployment changes, record the [DevOps handoff](roles/DEVOPS.md) in the ticket or task and include it in the QA and any code review briefs.
 3. Inspect the integrated changes. Route them to [Code Reviewer](roles/CODE-REVIEWER.md) when the user requests a review or the change materially affects a shared contract, a data migration, or design across modules. Give the reviewer the baseline, scope, relevant criteria and contracts, and a commit or relevant file hashes for the reviewed version. Send findings that break agreed requirements or contracts to the assigned owner and review the affected fixes before final QA and any security audit.
 4. Route QA against the criteria and actual workspace state. Record commands or reproduction steps and observed results. For several tasks, verify the integrated outcome and reuse current task evidence when it covers the same behavior.
 5. Before preview, apply the security audit triggers from planning to the actual changes. If an audit is newly needed or its scope has changed, update the work record and revisit affected criteria and QA checks. Run any new or changed required checks. Give Security Audit the scope, relevant project constraints, and the version to review. Use a commit that contains the exact reviewed content or hashes of the relevant files, including added files and markers for deletions. Use [the role brief](roles/SECURITY-AUDIT.md) for delegated and single-session reviews.
@@ -117,15 +162,21 @@ For roles with both tiers, use the Standard agent for bounded work and select Ad
 | Codex | `agency_<stem>` with underscores in the stem | `agency_<stem>_advanced` |
 | Claude Code and Gemini CLI | `agency-<stem>` | `agency-<stem>-advanced` |
 
-Start the selected named agent with its configured model. If the variant or its model is unavailable, use the generic-agent or main-session fallback above. For an Advanced assignment, use a generic subagent only if an equivalent model can be selected. Otherwise, use the main session.
+Apply the [role brief and output rules](#role-briefs-and-tool-output) to every assignment and the [subagent limits](#subagent-limits) before dispatch. Reuse a suitable agent or start the selected named agent with its configured model when capacity allows. If the variant or its model is unavailable, use the generic-agent or main-session fallback above. For an Advanced assignment, use a generic subagent only if an equivalent model can be selected. Otherwise, use the main session.
 
 Tell a Standard agent to pause and return its work and evidence if it uncovers an Advanced condition. Reassess the scope and hand the remaining work to the Advanced variant with the findings, outstanding checks, and current diff if there are edits. Follow the existing scope and verification rules before continuing. A routine fix or retest following a known failing check can stay with its current agent.
 
-Record each route with the role, phase or task, tier, selected agent, and a short reason. Include a fallback or escalation and its reason when it occurs. Record the effective model only when the client confirms it.
+Record each route with the role, phase or task, tier, selected agent, and a short reason. Include a fallback or escalation and its reason when it occurs. Record the effective model only when the client confirms it. Keep the client thread or turn reference when available for matching usage to an assignment.
 
 - Use `TICKET.md` for direct runs. In backlog mode, use `BACKLOG.md` for initial planning, the selected PLAN for its planning and item-level verification or review, and the task file for task-level assignments.
 - Record the choice before dispatch when its record exists or when creating a new record from planning. Record a small ticket planned by the Orchestrator as main-session planning. Report standalone audit routing in the response and keep the workspace read only.
 - On resume, reuse an applicable decision and append changes with their reason. For older records without routing entries, choose and record the route when the next assignment is ready.
+
+#### Codex QA reasoning pilot
+
+Enable the pilot for a review item by explicitly requesting it, for example `Run <run-id> with the Codex QA reasoning pilot`. Record that choice in the current item and reuse it for that item on resume. Use it only for a Codex QA verification or retest assignment with predefined commands or steps, known setup, and expected results. Apply the existing subagent limits and choose `agency_qa_checks_low` for that assignment when available. Otherwise use standard routing. QA planning uses the normal route. If verification needs new test design or diagnosis, return the evidence and remaining questions to the Orchestrator and reroute to Standard or Advanced QA as appropriate.
+
+Record the model and reasoning effort when confirmed, and add available QA counters to the token log. Compare `low` with Standard QA `medium` on comparable assignments using the same model, checks, and expected evidence. Compare input, cached input, and output counts together with acceptance-criteria coverage, verdict, and any follow-up work. Compare separate runs or an explicitly requested benchmark.
 
 ## 4. Preview and human decision
 

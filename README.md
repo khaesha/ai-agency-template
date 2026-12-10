@@ -33,6 +33,8 @@ A `Plan` request stops after the test plan in direct mode or after the backlog i
 3. Edit [agency/PROJECT.md](agency/PROJECT.md) if you want reusable defaults for sources, code areas, test commands, or preview steps. You can leave the defaults as supplied and specify everything needed for a single run in your prompt.
 4. [Record the installed files and their source versions](#record-installed-file-sources) for future updates.
 
+Initialize `agency/TOKEN-USAGE.md` with its instructions and daily format. Keep any existing destination log and leave the source checkout's dated entries in that checkout.
+
 Copying `agency/` also brings the [Ponytail skill](agency/skills/ponytail/SKILL.md) and its [license](agency/skills/ponytail/LICENSE). The [upstream metadata](agency/skills/ponytail/upstream.json) records the bundled version. Backend, Frontend, and DevOps apply the bundled skill in `full` mode by default, including in single-session runs. It works without a separate Ponytail installation. If the bundled file cannot be read, restore it before resuming the blocked implementation.
 
 The bundle also includes [SimpleEnglish](agency/skills/simple-english/SKILL.md). Technical Writer applies Plain mode by default to English documentation. Other roles can use it for [specific English deliverables](agency/WORKFLOW.md#simpleenglish-for-english-deliverables). Use Strict mode when explicitly requested for ASD-STE100. The skill works directly from the bundled files.
@@ -62,7 +64,7 @@ Update role or skill files where <project_name> needs a recurring change in resp
 
 1. Use the template's README as the guide. Extract an archive outside the destination project, then copy the shared workflow and the adapters for the requested assistant. Include the template's `LICENSE` as `agency/LICENSE` in the destination and treat it as an installed path in the checks below. Use the current assistant's adapters if it is supported and none were requested. Keep the archive, the template README, and `.github/workflows/update-bundled-skills.yml` with the source template.
 2. Check destination paths before copying. Preserve existing project files and report conflicting paths. If a project file already occupies the root `AGENTS.md`, install the template's instructions as `agency/AGENTS.md`. Add an import of that copy to any newly installed `CLAUDE.md` or `GEMINI.md` alongside its import of the project's root `AGENTS.md`. Preserve any existing `CLAUDE.md` and `GEMINI.md`. When the assistant needs help loading the Agency instructions, ask it to read the installed `AGENTS.md` or `agency/AGENTS.md`.
-3. In the destination `.gitignore`, add or update one block between `# BEGIN AI Agency` and `# END AI Agency`. Preserve the rest of the file. Add a root-relative rule for each installed file, including `/agency/INSTALLATION.json`. Include any new instruction files and keep previous AI Agency entries on reruns without duplicating them. Use file paths so project files in shared directories remain eligible for commits. Add the rules before writing new files.
+3. In the destination `.gitignore`, add or update one block between `# BEGIN AI Agency` and `# END AI Agency`. Preserve the rest of the file. Add a root-relative rule for each installed file, including `/agency/INSTALLATION.json` and `/agency/TOKEN-USAGE.md`. Include any new instruction files and keep previous AI Agency entries on reruns without duplicating them. Use file paths so project files in shared directories remain eligible for commits. Add the rules before writing new files.
 4. When adaptation is requested, read the destination project instructions, code layout, and existing scripts or configuration. Fill `agency/PROJECT.md` with paths, commands, and conventions confirmed in the repository. Leave unverified entries blank. Update installed roles or skills where a recurring project responsibility or procedure needs it. Include any new Agency file in the ignore block before writing it.
 5. [Record the source](#record-installed-file-sources) for every successfully installed, template-owned file. Use the original template bytes for files adapted during install. Preserve existing entries on reruns unless the update rules establish a new baseline.
 6. Verify every installed path, including `agency/INSTALLATION.json`, with `git check-ignore` and check for tracked or staged paths with `git ls-files -- <paths>`. Report any path that Git still sees, including already tracked template files. Leave the index untouched. If the destination is outside a Git repository, write the rules and report that Git verification is pending.
@@ -83,13 +85,13 @@ Preserve run history and local adaptations that still fit the project.
 1. Read the source README and inspect the current installation. Extract any archive outside the project. Identify the existing agent integrations and Agency instruction paths, including `agency/AGENTS.md` if the root `AGENTS.md` belongs to the project. Select the shared files and integrations in use that fall within the requested scope. Keep the source README, archive, maintenance workflows, and installation helper with the source template. Before writing new paths in a local installation, follow the installation `.gitignore` rules, including `/agency/INSTALLATION.json`. For a shared installation, keep its tracking policy.
 2. For each selected path, [recover the recorded baseline](#record-installed-file-sources), then compare the previous template bytes, the project copy, and the new template bytes. If the source bytes are unchanged, keep the project copy and existing entry. If the project copy already matches the changed source, record that version. If only the source changed, replace the unmodified project copy. If both changed, merge from the baseline and preserve compatible local edits. Preserve local deletions, conflicting project copies, and their entries and report the affected paths. Report upstream removals for review and retain both the project copy and baseline until a decision is made.
 3. For a new file, copy it when the destination is free. For a legacy installation without a usable baseline, use the exact old source if provided. Otherwise, record known Agency files that already match the new source, add needed files at free paths, and preserve ambiguous project copies. Small edits whose effects are clear may still be applied, but record a new baseline only when the upstream content has been fully accounted for.
-4. Keep the project's installed `agency/PROJECT.md` and refresh individual defaults only as described in the next step. Preserve `agency/runs/` and the project's own assistant instructions and imports. Copy the source template's `LICENSE` to `agency/LICENSE` if it is missing and follow the [license and notice rules](#license) for bundled third-party updates.
+4. Keep the project's installed `agency/PROJECT.md` and refresh individual defaults only as described in the next step. Preserve `agency/runs/`, `agency/TOKEN-USAGE.md`, and the project's own assistant instructions and imports. Initialize a missing token log when the update includes token logging. Copy the source template's `LICENSE` to `agency/LICENSE` if it is missing and follow the [license and notice rules](#license) for bundled third-party updates.
 5. Within the requested scope, review the destination's current instructions, code layout, scripts, tests, and configuration against its installed roles and skills, including files that received no template changes. Update responsibilities or handoffs in `agency/roles/` and repeatable procedures in Agency-owned skills when the repository confirms a recurring need. Update only relevant stale or missing entries in `agency/PROJECT.md` with verified paths, commands, or conventions. Preserve local adaptations that still apply. Keep ticket-specific details in the run and leave paths with unresolved merge conflicts for review.
 6. [Record the new source](#record-installed-file-sources) only for paths whose upstream changes were successfully applied or verified as present. Keep the previous entries for local-only adaptations, skipped paths, and unresolved conflicts. For a local installation, verify the added and updated paths, including the manifest, with `git check-ignore` and `git ls-files -- <paths>`. Leave the index untouched. Summarize the changes, cite the repository evidence for each adaptation, and report unresolved conflicts or missing baselines.
 
 ### Record installed file sources
 
-`agency/INSTALLATION.json` is generated in the destination project. Each entry is keyed by the destination-relative path and stores the source-relative path, source reference, SHA-256, and a copy of the original source bytes. This copy provides the previous source even when the original checkout or archive is unavailable. Use the Git commit for files read from that commit, the archive name and SHA-256 for an archive, or a checkout label for working-tree files. Record only files supplied by the template. Leave run history, project-owned instructions, and the manifest itself out of its entries.
+`agency/INSTALLATION.json` is generated in the destination project. Each entry is keyed by the destination-relative path and stores the source-relative path, source reference, SHA-256, and a copy of the original source bytes. This copy provides the previous source even when the original checkout or archive is unavailable. Use the Git commit for files read from that commit, the archive name and SHA-256 for an archive, or a checkout label for working-tree files. Record only template-owned files. Leave run history, the token log, project-owned instructions, and the manifest itself out of its entries.
 
 From the source template, use `scripts/installation.py` with Python 3.8 or later. Run one install or update at a time per destination. Pass only files already copied, cleanly merged, or verified to contain the new source changes. Repeat `--file` for each source and destination pair. The helper updates only those entries and leaves the destination files intact.
 
@@ -156,6 +158,8 @@ The assistant prepares acceptance criteria and a test plan before implementation
 
 Use the ID and revision shown in your preview. Approval by itself records your decision. A separate run request, or an explicit continuation in the same message, starts the next PLAN. You can switch assistants by opening the same workspace and resuming the same run ID.
 
+The Orchestrator [loads context by action](agency/WORKFLOW.md#context-by-action). `Status` reads the relevant run records. `Resume` starts from the saved state and opens the instructions and evidence for the next incomplete phase.
+
 ## How roles work
 
 Each file in `agency/roles/` gives reusable instructions for a responsibility. The Orchestrator pairs it with the current ticket or PLAN task, which supplies the scope, acceptance criteria, and checks for that assignment. Skills describe repeatable procedures, such as how to write a test plan or verify a result.
@@ -173,6 +177,8 @@ Each file in `agency/roles/` gives reusable instructions for a responsibility. T
 
 The Orchestrator coordinates the work, updates the run records, and waits for your preview decision. It can use a named subagent, brief a generic subagent with the same role file, or carry out the relevant roles in sequence in one session.
 
+The [main session is the default for small direct tickets](agency/WORKFLOW.md#main-session-for-small-tickets) with one implementation owner, understood contracts, and known checks. The Orchestrator still prepares the test plan, runs QA, and creates the preview. It applies the review, audit, and delegation rules if they become relevant.
+
 During planning, the assistant checks whether the planned change would make existing documentation inaccurate. For example, changing an API response can require an update to its documented example even if the ticket only mentions the API. The documentation task and its acceptance criterion go into the same ticket or selected PLAN. QA checks that criterion, and the Orchestrator records the result in the same preview.
 
 The Orchestrator routes integrated changes to Code Reviewer before final QA and any security audit when the change materially affects a shared contract, data migration, or design across modules. You can also request it with `Run <run-id> with a code review`. The preview records the reviewed version and any findings.
@@ -186,6 +192,20 @@ Delegate to QA: Verify the current diff against APP-123 and report the findings.
 ```
 
 The Orchestrator chooses the agent tier and returns the role's result. When the assignment belongs to an existing run, it records the result there and follows the run's verification and human decision rules.
+
+The [role brief and tool output rules](agency/WORKFLOW.md#role-briefs-and-tool-output) give each specialist the relevant criteria, source sections, and checks. Handoffs return the result and evidence reference with enough detail to verify the outcome.
+
+### Subagent limits
+
+The Orchestrator runs up to **2 subagents at a time** and creates up to **3 new subagents per run ID**. The creation count carries over when you resume the run or move to the next PLAN in the same backlog. When both slots are occupied, the next assignment waits. When the creation allowance is used up, the Orchestrator reuses a suitable agent or handles the assignment in the main session. Required QA and reviews still apply.
+
+You can lower either limit in [agency/PROJECT.md](agency/PROJECT.md) or in a run's prompt. The [workflow rules](agency/WORKFLOW.md#subagent-limits) apply across supported assistants. Client-level limits can also apply.
+
+### Daily token log
+
+[agency/TOKEN-USAGE.md](agency/TOKEN-USAGE.md) records daily totals and usage by role in `Asia/Jakarta` (WIB) by default. The Orchestrator records the counters the client exposes and attributes them to roles when the report or run history identifies the assignment. If the counters appear after the response or outside the session, paste the report after `Record token usage` or provide its local path.
+
+Use the `turn.completed` event from [Codex CLI JSON output](https://learn.chatgpt.com/docs/non-interactive-mode), the Session block from [Claude Code `/usage`](https://code.claude.com/docs/en/costs), or the token counts from [Gemini CLI `/stats model`](https://geminicli.com/docs/get-started/). For a session report, include the measurement period and session reference if the output omits them. Use a report that covers Agency work so it can be attributed to the project.
 
 ### Route roles to different models
 
@@ -205,6 +225,10 @@ Choose the Orchestrator's model in your client, then start the workflow as usual
 Copy the client integration during installation or use [Update an existing installation](#update-an-existing-installation) with the updated template. Each variant uses the same shared role file. You can edit the `model` field in the installed agent definitions to match the models available on your account.
 
 The Orchestrator records the choice, reason, and any escalation or fallback in the relevant run record. A standalone read-only audit reports the route with its findings.
+
+#### Try lower reasoning for predefined Codex QA checks
+
+Use `Run <run-id> with the Codex QA reasoning pilot` to try Sol `low` on an eligible verification or retest assignment. Check design and more involved investigation use the usual QA routing. The [pilot rules](agency/WORKFLOW.md#codex-qa-reasoning-pilot) describe how to compare the recorded usage and QA evidence with Standard QA at `medium`.
 
 ### Request a security audit
 
@@ -240,6 +264,7 @@ The [update workflow](.github/workflows/update-bundled-skills.yml) belongs in th
 | --- | --- |
 | [agency/PROJECT.md](agency/PROJECT.md) | Project defaults that you can edit or refresh through the AI installation and update prompts. |
 | [agency/WORKFLOW.md](agency/WORKFLOW.md) | Intake, execution, QA, and review rules. |
+| [agency/TOKEN-USAGE.md](agency/TOKEN-USAGE.md) | Daily token totals and usage by agent role. |
 | `agency/roles/` | Shared role instructions for all assistants. |
 | `agency/skills/ponytail/` | Bundled implementation skill used by Backend, Frontend, and DevOps. |
 | `agency/skills/simple-english/` | Bundled writing skill used by Technical Writer for English documentation. |
