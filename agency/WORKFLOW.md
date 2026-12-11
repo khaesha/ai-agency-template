@@ -144,6 +144,14 @@ Use named specialists when configured and supported. Otherwise, give a generic s
 
 The Orchestrator uses the model selected for the main session. Choose the tier for each assignment using its brief, repository findings, and current phase. Apply the existing role triggers before choosing a model. Assess QA test planning and verification separately, including any retest whose scope or complexity changes.
 
+Keep Agency routing within the current client's model family ceiling and a maximum effort of `medium`. Use `low` for Standard and `medium` for Advanced. Apply the ceilings to reused agents, escalations, and fallbacks. Start the main session with an eligible model and effort of `medium` or lower. For Gemini CLI, use the corresponding thinking level (`LOW` or `MEDIUM`).
+
+| Client | Model family ceiling |
+| --- | --- |
+| Codex | Sol |
+| Claude Code | Opus |
+| Gemini CLI | Gemini Pro |
+
 | Role (agent name stem) | Standard | Advanced |
 | --- | --- | --- |
 | Planner (`planner`) | | Use for delegated ticket planning, backlog creation, or PLAN breakdown. |
@@ -162,21 +170,21 @@ For roles with both tiers, use the Standard agent for bounded work and select Ad
 | Codex | `agency_<stem>` with underscores in the stem | `agency_<stem>_advanced` |
 | Claude Code and Gemini CLI | `agency-<stem>` | `agency-<stem>-advanced` |
 
-Apply the [role brief and output rules](#role-briefs-and-tool-output) to every assignment and the [subagent limits](#subagent-limits) before dispatch. Reuse a suitable agent or start the selected named agent with its configured model when capacity allows. If the variant or its model is unavailable, use the generic-agent or main-session fallback above. For an Advanced assignment, use a generic subagent only if an equivalent model can be selected. Otherwise, use the main session.
+Apply the [role brief and output rules](#role-briefs-and-tool-output) to every assignment and the [subagent limits](#subagent-limits) before dispatch. Reuse a suitable agent or start the selected named agent with its configured model and effort when capacity allows. If the configured route is unavailable or exceeds either ceiling, choose a generic agent or main-session fallback within both ceilings. For an Advanced assignment, use a generic subagent only if an equivalent model within both ceilings is available. If the only remaining route is a main session above either ceiling, ask the user to adjust the session settings and continue any independent work with an available route.
 
 Tell a Standard agent to pause and return its work and evidence if it uncovers an Advanced condition. Reassess the scope and hand the remaining work to the Advanced variant with the findings, outstanding checks, and current diff if there are edits. Follow the existing scope and verification rules before continuing. A routine fix or retest following a known failing check can stay with its current agent.
 
-Record each route with the role, phase or task, tier, selected agent, and a short reason. Include a fallback or escalation and its reason when it occurs. Record the effective model only when the client confirms it. Keep the client thread or turn reference when available for matching usage to an assignment.
+Record each route with the role, phase or task, tier, selected agent, and a short reason. Include a fallback or escalation and its reason when it occurs. Record the effective model and effort when the client confirms them. Keep the client thread or turn reference when available for matching usage to an assignment.
 
 - Use `TICKET.md` for direct runs. In backlog mode, use `BACKLOG.md` for initial planning, the selected PLAN for its planning and item-level verification or review, and the task file for task-level assignments.
 - Record the choice before dispatch when its record exists or when creating a new record from planning. Record a small ticket planned by the Orchestrator as main-session planning. Report standalone audit routing in the response and keep the workspace read only.
-- On resume, reuse an applicable decision and append changes with their reason. For older records without routing entries, choose and record the route when the next assignment is ready.
+- On resume, reuse an applicable decision within the current ceilings and append changes with their reason. For older records without routing entries, choose and record the route when the next assignment is ready.
 
 #### Codex QA reasoning pilot
 
 Enable the pilot for a review item by explicitly requesting it, for example `Run <run-id> with the Codex QA reasoning pilot`. Record that choice in the current item and reuse it for that item on resume. Use it only for a Codex QA verification or retest assignment with predefined commands or steps, known setup, and expected results. Apply the existing subagent limits and choose `agency_qa_checks_low` for that assignment when available. Otherwise use standard routing. QA planning uses the normal route. If verification needs new test design or diagnosis, return the evidence and remaining questions to the Orchestrator and reroute to Standard or Advanced QA as appropriate.
 
-Record the model and reasoning effort when confirmed, and add available QA counters to the token log. Compare `low` with Standard QA `medium` on comparable assignments using the same model, checks, and expected evidence. Compare input, cached input, and output counts together with acceptance-criteria coverage, verdict, and any follow-up work. Compare separate runs or an explicitly requested benchmark.
+Record the model and reasoning effort when confirmed, and add available QA counters to the token log. The pilot runs with the same model and `low` effort as Standard QA. If comparing the two routes, use the same checks and expected evidence to assess the focused QA brief. Compare input, cached input, and output counts together with acceptance-criteria coverage, verdict, and any follow-up work. Compare separate runs or an explicitly requested benchmark.
 
 ## 4. Preview and human decision
 

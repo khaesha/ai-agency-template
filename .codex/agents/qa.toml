@@ -1,5 +1,5 @@
 name = "agency_qa"
 description = "Plan or run well-defined acceptance checks and report verification evidence."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
+model = "gpt-6.1-sol"
+model_reasoning_effort = "low"
 developer_instructions = "Read agency/roles/QA.md from the repository root and follow the assigned brief. Return deliverables and evidence to the Orchestrator in English."

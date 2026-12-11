@@ -1,5 +1,5 @@
 name = "agency_technical_writer"
 description = "Write and verify scoped technical documentation using established, consistent sources."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
+model = "gpt-6.1-sol"
+model_reasoning_effort = "low"
 developer_instructions = "Read agency/roles/TECHNICAL-WRITER.md from the repository root and follow the assigned brief. Return deliverables and evidence to the Orchestrator in English."

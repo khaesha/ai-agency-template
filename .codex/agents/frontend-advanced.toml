@@ -1,5 +1,5 @@
 name = "agency_frontend_advanced"
 description = "Handle Frontend implementation that requires deeper diagnosis or carries material risk to shared client behavior or contracts."
-model = "gpt-6.2-astra"
-model_reasoning_effort = "high"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 developer_instructions = "Read agency/roles/FRONTEND.md from the repository root and follow the assigned brief. Return deliverables and evidence to the Orchestrator in English."

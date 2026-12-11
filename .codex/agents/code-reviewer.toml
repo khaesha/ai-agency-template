@@ -1,5 +1,5 @@
 name = "agency_code_reviewer"
 description = "Review the integrated change for correctness, regressions, compatibility, and maintainability."
-model = "gpt-6.2-astra"
-model_reasoning_effort = "high"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 developer_instructions = "Read agency/roles/CODE-REVIEWER.md from the repository root and follow the assigned brief. Return findings and evidence to the Orchestrator in English."

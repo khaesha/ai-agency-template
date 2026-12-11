@@ -1,5 +1,5 @@
 name = "agency_devops"
 description = "Handle routine DevOps changes with a bounded scope and known validation steps."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
+model = "gpt-6.1-sol"
+model_reasoning_effort = "low"
 developer_instructions = "Read agency/roles/DEVOPS.md from the repository root and follow the assigned brief. Return deliverables and evidence to the Orchestrator in English."

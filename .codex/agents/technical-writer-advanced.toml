@@ -1,5 +1,5 @@
 name = "agency_technical_writer_advanced"
 description = "Write and verify technical documentation that requires reconciling conflicting contracts, migration guidance, or other source material."
-model = "gpt-6.2-astra"
-model_reasoning_effort = "high"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 developer_instructions = "Read agency/roles/TECHNICAL-WRITER.md from the repository root and follow the assigned brief. Return deliverables and evidence to the Orchestrator in English."

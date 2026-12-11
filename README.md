@@ -47,10 +47,12 @@ Keep the shared workflow in `agency/` and the shared workflow skills in `.agents
 | --- | --- | --- |
 | Codex | Use the root `AGENTS.md`. If the Agency instructions are in `agency/AGENTS.md`, add a line to the root file asking Codex to read it for Agency commands. | `.codex/agents/` for named roles. |
 | Claude Code | Use the supplied `CLAUDE.md` or add the missing `@AGENTS.md` import to the existing root file. If the Agency instructions are separate and still need to be loaded, add `@agency/AGENTS.md`. | `.claude/agents/` for named roles and `.claude/skills/` for native skills. |
-| Gemini CLI | Use the supplied `GEMINI.md` or add the missing `@./AGENTS.md` import to the existing root file. If the Agency instructions are separate and still need to be loaded, add `@./agency/AGENTS.md`. | `.gemini/agents/` for named roles. Gemini CLI can discover the shared skills in `.agents/skills/`. |
+| Gemini CLI | Use the supplied `GEMINI.md` or add the missing `@./AGENTS.md` import to the existing root file. If the Agency instructions are separate and still need to be loaded, add `@./agency/AGENTS.md`. | `.gemini/agents/` for named roles and `.gemini/settings.json` for their effort settings. Gemini CLI can discover the shared skills in `.agents/skills/`. |
 | Other repo-aware assistants | Ask the assistant to read the installed Agency instructions and use the shared files. | |
 
 Use the same [Agency prompts](#2-choose-a-starting-point) with or without custom agents. In Codex, you can also select the `agency-orchestrate` skill. A chat-only assistant needs the relevant files or excerpts pasted or attached. It can draft plans and review supplied evidence. Applying changes and running checks require workspace access or a person to do those steps.
+
+When installing or updating the Gemini integration, copy `.gemini/settings.json` if the path is free. If the path belongs to the project, merge the Agency entries into `modelConfigs.customOverrides`, using each entry's `match` to update the thinking level in place or add a missing entry. Preserve other settings, the file's tracking policy, and any existing manifest entry. Apply the usual ignore and source-tracking rules when AI Agency supplies the whole file.
 
 ### Install with an AI assistant
 
@@ -233,26 +235,28 @@ Use the `turn.completed` event from [Codex CLI JSON output](https://learn.chatgp
 
 ### Route roles to different models
 
-Choose the Orchestrator's model in your client, then start the workflow as usual with a request such as `Read <ticket-id-or-url>`. The Orchestrator selects models for each assignment using the [model routing rules](agency/WORKFLOW.md#model-routing).
+Choose the Orchestrator's model within the ceiling below and set effort to `medium` or lower in your client. Then start the workflow with a request such as `Read <ticket-id-or-url>`. The [model routing rules](agency/WORKFLOW.md#model-routing) use `low` for Standard and `medium` for Advanced. The effort ceiling also applies to escalations and fallbacks.
 
 | Role | Routing |
 | --- | --- |
 | Backend, Frontend, DevOps, Technical Writer, and QA | Use Standard for bounded work and Advanced for complex or higher-risk assignments. Choose QA's tier separately for test planning and verification. |
 | Planner, Code Reviewer, and Security Audit | Use Advanced when the role runs as a subagent. The Orchestrator can plan a small direct ticket in the main session. |
 
-| Client | Agent definitions | Standard model | Advanced model |
-| --- | --- | --- | --- |
-| Codex | `.codex/agents/` | `gpt-6.2-sol` | `gpt-6.2-astra` |
-| Claude Code | `.claude/agents/` | `sonnet` | `opus` |
-| Gemini CLI | `.gemini/agents/` | `gemini-3-flash-preview` | `gemini-3.1-pro-preview` |
+| Client | Agent definitions | Standard | Advanced | Model family ceiling |
+| --- | --- | --- | --- | --- |
+| Codex | `.codex/agents/` | `gpt-6.1-sol` at `low` | `gpt-6.2-sol` at `medium` | Sol |
+| Claude Code | `.claude/agents/` | `sonnet` at `low` | `opus` at `medium` | Opus |
+| Gemini CLI | `.gemini/agents/` and `.gemini/settings.json` | `gemini-3-flash-preview` at `LOW` | `gemini-3.1-pro-preview` at `MEDIUM` | Gemini Pro |
 
-Copy the client integration during installation or use [Update an existing installation](#update-an-existing-installation) with the updated template. Each variant uses the same shared role file. You can edit the `model` field in the installed agent definitions to match the models available on your account.
+Copy the client integration during installation or use [Update an existing installation](#update-an-existing-installation) with the updated template. Each variant uses the same shared role file. You can edit the `model` field in the installed agent definitions to use a model available on your account within the ceiling.
+
+In Claude Code, a client override such as `CLAUDE_CODE_EFFORT_LEVEL` takes precedence over agent settings. Leave it unset to use the two configured levels. In Gemini CLI, select one of the configured models for the main session to use its thinking level from the project settings. If you change a Gemini model ID, update its matching thinking rule too.
 
 The Orchestrator records the choice, reason, and any escalation or fallback in the relevant run record. A standalone read-only audit reports the route with its findings.
 
-#### Try lower reasoning for predefined Codex QA checks
+#### Use the Codex QA pilot for predefined checks
 
-Use `Run <run-id> with the Codex QA reasoning pilot` to try Sol `low` on an eligible verification or retest assignment. Check design and more involved investigation use the usual QA routing. The [pilot rules](agency/WORKFLOW.md#codex-qa-reasoning-pilot) describe how to compare the recorded usage and QA evidence with Standard QA at `medium`.
+Use `Run <run-id> with the Codex QA reasoning pilot` to use the focused QA agent for an eligible verification or retest assignment. The pilot and Standard QA both use GPT-6.1 Sol with `low` reasoning. Check design and investigation use the usual QA routing. See the [pilot rules](agency/WORKFLOW.md#codex-qa-reasoning-pilot) for evidence and usage reporting.
 
 ### Request a security audit
 

@@ -1,0 +1,30 @@
+{
+  "modelConfigs": {
+    "customOverrides": [
+      {
+        "match": { "model": "gemini-3-flash-preview" },
+        "modelConfig": {
+          "generateContentConfig": {
+            "thinkingConfig": { "thinkingLevel": "LOW" }
+          }
+        }
+      },
+      {
+        "match": { "model": "gemini-3.1-pro-preview" },
+        "modelConfig": {
+          "generateContentConfig": {
+            "thinkingConfig": { "thinkingLevel": "MEDIUM" }
+          }
+        }
+      },
+      {
+        "match": { "model": "gemini-3.1-pro-preview-customtools" },
+        "modelConfig": {
+          "generateContentConfig": {
+            "thinkingConfig": { "thinkingLevel": "MEDIUM" }
+          }
+        }
+      }
+    ]
+  }
+}
