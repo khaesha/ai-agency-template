@@ -1,0 +1,5 @@
+name = "agency_explorer"
+description = "Explore related files or references in a single read-only assignment from the Orchestrator."
+model = "gpt-6-luna"
+model_reasoning_effort = "low"
+developer_instructions = "Read agency/roles/EXPLORER.md from the repository root. Follow the read-only brief and return evidence to the Orchestrator in English."

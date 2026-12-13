@@ -102,7 +102,7 @@ Apply Plain mode to the assigned prose. Use Strict mode when the user explicitly
 
 ## 1. Intake
 
-1. Read the current request, project instructions, and available inputs. Apply per-run overrides to `agency/PROJECT.md`. Ignore blank or `N/A` values. For a continuing run, use its recorded mode, sources, and decisions unless the user explicitly revises the scope. A ticket, task text, external link, or existing plan can be the only input. Find the relevant code and tests for implementation context when available.
+1. Read the current request, project instructions, and available inputs. Apply per-run overrides to `agency/PROJECT.md`. Ignore blank or `N/A` values. For a continuing run, use its recorded mode, sources, and decisions unless the user explicitly revises the scope. A ticket, task text, external link, or existing plan can be the only input. Find the relevant code and tests for implementation context when available. Use the [Explorer route](#read-only-exploration) when a scoped search would help.
 2. Record source references and the scope in English. Preserve original quotes and source material. If a tracker link is unavailable, use an equivalent description supplied by the user or ask for the missing text when necessary. For an incomplete ticket, use the repository for established conventions and current behavior. Record reversible assumptions. Ask a focused question only when unresolved ambiguity materially affects scope, expected behavior, a contract, compatibility, or a required check. Mark the affected item `BLOCKED` and proceed with independent in-scope work where possible.
 3. Respect an explicit `direct` or `backlog` selection. In `auto`, choose direct for one reviewable outcome, even when it touches multiple code areas. Choose backlog for several independently reviewable outcomes. If the user supplies an existing plan, reuse its requirements, tasks, and dependencies where applicable. Derive missing criteria or checks from the input and repo evidence.
 4. Use `agency-plan` to prepare the chosen format. Apply the [main-session default for small tickets](#main-session-for-small-tickets) or use [model routing](#model-routing) when delegating to the Planner. Write the record using the matching template in `agency/templates/`.
@@ -154,6 +154,7 @@ Keep Agency routing within the current client's model family ceiling and a maxim
 
 | Role (agent name stem) | Standard | Advanced |
 | --- | --- | --- |
+| Explorer (`explorer`) | Gather evidence through related searches in a read-only assignment. See [read-only exploration](#read-only-exploration). | |
 | Planner (`planner`) | | Use for delegated ticket planning, backlog creation, or PLAN breakdown. |
 | Backend (`backend`) | Bounded change with understood behavior and known checks. | Material risk to persisted data, permissions, transaction consistency, or compatibility across modules. |
 | Frontend (`frontend`) | Bounded change with understood behavior and known checks. | Material risk to a shared contract, client state, or behavior across screens or modules. |
@@ -172,13 +173,21 @@ For roles with both tiers, use the Standard agent for bounded work and select Ad
 
 Apply the [role brief and output rules](#role-briefs-and-tool-output) to every assignment and the [subagent limits](#subagent-limits) before dispatch. Reuse a suitable agent or start the selected named agent with its configured model and effort when capacity allows. If the configured route is unavailable or exceeds either ceiling, choose a generic agent or main-session fallback within both ceilings. For an Advanced assignment, use a generic subagent only if an equivalent model within both ceilings is available. If the only remaining route is a main session above either ceiling, ask the user to adjust the session settings and continue any independent work with an available route.
 
-Tell a Standard agent to pause and return its work and evidence if it uncovers an Advanced condition. Reassess the scope and hand the remaining work to the Advanced variant with the findings, outstanding checks, and current diff if there are edits. Follow the existing scope and verification rules before continuing. A routine fix or retest following a known failing check can stay with its current agent.
+For a role with both tiers, tell the Standard agent to pause and return its work and evidence if it uncovers an Advanced condition. Reassess the scope and hand the remaining work to the Advanced variant with the findings, outstanding checks, and current diff if there are edits. Follow the existing scope and verification rules before continuing. A routine fix or retest following a known failing check can stay with its current agent.
 
 Record each route with the role, phase or task, tier, selected agent, and a short reason. Include a fallback or escalation and its reason when it occurs. Record the effective model and effort when the client confirms them. Keep the client thread or turn reference when available for matching usage to an assignment.
 
 - Use `TICKET.md` for direct runs. In backlog mode, use `BACKLOG.md` for initial planning, the selected PLAN for its planning and item-level verification or review, and the task file for task-level assignments.
 - Record the choice before dispatch when its record exists or when creating a new record from planning. Record a small ticket planned by the Orchestrator as main-session planning. Report standalone audit routing in the response and keep the workspace read only.
 - On resume, reuse an applicable decision within the current ceilings and append changes with their reason. For older records without routing entries, choose and record the route when the next assignment is ready.
+
+#### Read-only exploration
+
+Use the [Explorer role](roles/EXPLORER.md) when the Orchestrator needs a scoped group of related searches, or when the user asks to delegate exploration. Do quick lookups in the active session. Give the Explorer one question and the relevant paths, symbols, URLs, or search boundaries. For example, ask it to find an endpoint, its callers, and the tests that exercise it.
+
+Use `agency_explorer` on Codex with Luna at `low` or `agency-explorer` on Claude Code with Haiku at `low`. The Explorer uses the search and read tools the client makes available. Apply the [subagent limits](#subagent-limits), reuse a suitable Explorer when available, and leave capacity for remaining required assignments.
+
+If the route or a needed tool is unavailable, or creating the Explorer would use a slot needed for a required assignment, gather the remaining evidence in the main session. Use the same read-only role brief for the fallback, including on clients without a native Explorer. For an explicit delegation, report the route used. Follow the original action's scope and stopping point when the findings call for work beyond exploration.
 
 #### Codex QA reasoning pilot
 

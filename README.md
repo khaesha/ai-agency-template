@@ -192,6 +192,7 @@ Each file in `agency/roles/` gives reusable instructions for a responsibility. T
 
 | Role | Responsibility |
 | --- | --- |
+| [Explorer](agency/roles/EXPLORER.md) | Finds related code, tests, or references and returns a short, read-only summary. |
 | [Planner](agency/roles/PLANNER.md) | Turns the input into a scoped ticket, backlog, or PLAN breakdown with acceptance criteria. |
 | [Backend](agency/roles/BACKEND.md) | Implements the assigned server, data, integration, or CLI change and reports the checks it ran. |
 | [Frontend](agency/roles/FRONTEND.md) | Implements the assigned client or UI change and reports checks and preview steps. |
@@ -239,12 +240,13 @@ Choose the Orchestrator's model within the ceiling below and set effort to `medi
 
 | Role | Routing |
 | --- | --- |
+| Explorer | Groups related read-only searches into one assignment using Luna on Codex or Haiku on Claude Code. The main session can handle quick lookups and fallback searches. |
 | Backend, Frontend, DevOps, Technical Writer, and QA | Use Standard for bounded work and Advanced for complex or higher-risk assignments. Choose QA's tier separately for test planning and verification. |
 | Planner, Code Reviewer, and Security Audit | Use Advanced when the role runs as a subagent. The Orchestrator can plan a small direct ticket in the main session. |
 
 | Client | Agent definitions | Standard | Advanced | Model family ceiling |
 | --- | --- | --- | --- | --- |
-| Codex | `.codex/agents/` | `gpt-6.1-sol` at `low` | `gpt-6.2-sol` at `medium` | Sol |
+| Codex | `.codex/agents/` | `gpt-6.1-terra` at `low` | `gpt-6.2-sol` at `medium` | Sol |
 | Claude Code | `.claude/agents/` | `sonnet` at `low` | `opus` at `medium` | Opus |
 | Gemini CLI | `.gemini/agents/` and `.gemini/settings.json` | `gemini-3-flash-preview` at `LOW` | `gemini-3.1-pro-preview` at `MEDIUM` | Gemini Pro |
 
@@ -254,9 +256,21 @@ In Claude Code, a client override such as `CLAUDE_CODE_EFFORT_LEVEL` takes prece
 
 The Orchestrator records the choice, reason, and any escalation or fallback in the relevant run record. A standalone read-only audit reports the route with its findings.
 
+#### Delegate a group of searches
+
+The Orchestrator can route exploration when it needs several related searches. To request a focused, read-only assignment directly, use the Explorer role.
+
+```text
+Delegate to Explorer: Find the booking cancellation endpoint, its callers, and the tests that cover it. Return paths and line numbers.
+```
+
+Each Explorer uses a slot under the [subagent limits](#subagent-limits). See the [exploration rules](agency/WORKFLOW.md#read-only-exploration) for when to delegate or use the main session.
+
+In Claude Code, Explorer can also use `LSP` for symbol navigation and `ListMcpResourcesTool` and `ReadMcpResourceTool` for connected references. LSP requires a code intelligence plugin and a language server. MCP resource tools require a connected server that exposes resources. Codex Explorer uses the read tools and shell available to the session, including scoped Git reads when relevant. See the [Explorer brief](agency/roles/EXPLORER.md) for examples.
+
 #### Use the Codex QA pilot for predefined checks
 
-Use `Run <run-id> with the Codex QA reasoning pilot` to use the focused QA agent for an eligible verification or retest assignment. The pilot and Standard QA both use GPT-6.1 Sol with `low` reasoning. Check design and investigation use the usual QA routing. See the [pilot rules](agency/WORKFLOW.md#codex-qa-reasoning-pilot) for evidence and usage reporting.
+Use `Run <run-id> with the Codex QA reasoning pilot` to use the focused QA agent for an eligible verification or retest assignment. The pilot and Standard QA both use GPT-6.1 Terra with `low` reasoning. Check design and investigation use the usual QA routing. See the [pilot rules](agency/WORKFLOW.md#codex-qa-reasoning-pilot) for evidence and usage reporting.
 
 ### Request a security audit
 
