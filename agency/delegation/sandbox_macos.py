@@ -2,10 +2,61 @@
 
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+
+
+RESTRICTED_WRITE_DIRS = (
+    ".git",
+    ".commandcode",
+    ".agents",
+    ".claude",
+    ".opencode",
+    ".cursor",
+    ".codex",
+    ".gemini",
+    ".venv",
+    "venv",
+    "node_modules",
+    "vendor",
+    ".bundle",
+    "agency/delegation",
+    "agency/runs",
+)
+RESTRICTED_WRITE_NAMES = (
+    "package.json",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lock",
+    "bun.lockb",
+    "pyproject.toml",
+    "requirements.txt",
+    "requirements-dev.txt",
+    "poetry.lock",
+    "Pipfile",
+    "Pipfile.lock",
+    "uv.lock",
+    "setup.py",
+    "setup.cfg",
+    "go.mod",
+    "go.sum",
+    "Cargo.toml",
+    "Cargo.lock",
+    "Gemfile",
+    "Gemfile.lock",
+    "composer.json",
+    "composer.lock",
+    ".mcp.json",
+    "agency/PROJECT.md",
+    "agency/TOKEN-USAGE.md",
+)
+RESTRICTED_WRITE_REGEXES = (
+    r"^.*/requirements[^/]*\.txt$",
+)
 
 
 def sandboxed_command(command, project):
@@ -35,17 +86,24 @@ def sandboxed_command(command, project):
         "(allow file-read-data " + " ".join(f"(subpath {json.dumps(str(path))})" for path in readable) + ")",
         "(deny file-write*)",
         f"(allow file-write* (subpath {json.dumps(str(project))}))",
-        f"(deny file-write* (subpath {json.dumps(str(project / '.git'))}))",
     ]
+    for directory in RESTRICTED_WRITE_DIRS:
+        profile.append(f"(deny file-write* (subpath {json.dumps(str(project / directory))}))")
+    for name in RESTRICTED_WRITE_NAMES:
+        pattern = json.dumps("^.*/" + re.escape(name) + "$")
+        profile.append(f"(deny file-write* (regex {pattern}))")
+    for pattern in RESTRICTED_WRITE_REGEXES:
+        profile.append(f"(deny file-write* (regex {json.dumps(pattern)}))")
     return sandbox, "\n".join(profile) + "\n"
 
 
-def run(command, project, timeout):
+def run(command, project, timeout, env=None):
     sandbox, profile = sandboxed_command(command, project)
     with tempfile.TemporaryDirectory() as directory:
         profile_path = Path(directory) / "command-code.sb"
         profile_path.write_text(profile, encoding="utf-8")
         return subprocess.run(
             [sandbox, "-f", str(profile_path), *command],
-            cwd=project, check=False, timeout=timeout,
+            cwd=project, check=False, timeout=timeout, env=env,
+            capture_output=True, text=True,
         )

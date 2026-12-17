@@ -2,6 +2,8 @@
 
 Use the measurement end time in the token log time zone from [PROJECT.md](PROJECT.md). The default is `Asia/Jakarta` (WIB, UTC+07:00). If a report spans several days, record its time range under the end date. Use only verified per-day measurements in the daily summary and mark the summary partial if a multi-day total cannot be split. Create date sections as measurements become available.
 
+Per-assignment external delegation traces are written to `agency/runs/delegation-usage.jsonl` by the runner. Use those trace records to attribute a single external assignment instead of treating a monthly or account total as the cost of one task.
+
 ## Daily format
 
 ```markdown

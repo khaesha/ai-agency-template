@@ -1,6 +1,20 @@
 {
   "version": 1,
   "max_timeout_seconds": 1800,
+  "timeout_seconds": {
+    "standard": 600,
+    "advanced": 1200
+  },
+  "limits": {
+    "command-code": {
+      "standard": { "max_turns": 20 },
+      "advanced": { "max_turns": 40 }
+    },
+    "opencode": {
+      "standard": { "max_steps": 20 },
+      "advanced": { "max_steps": 40 }
+    }
+  },
   "providers": {
     "command-code": {
       "models": {
