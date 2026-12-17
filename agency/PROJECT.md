@@ -7,6 +7,7 @@ Edit this file as needed. Every entry is optional. Leave a value blank or set it
 | Intake mode | `auto` (`direct` for one reviewable item, `backlog` for several) |
 | Concurrent subagents | `2` |
 | New subagents per run | `3` |
+| External delegation provider | `native` (`command-code` or `opencode` only when explicitly selected) |
 | Token log time zone | `Asia/Jakarta` (WIB) |
 | Issue tracker for ticket IDs (tracker and project or repository) | |
 | Ticket, task, or existing plan | |

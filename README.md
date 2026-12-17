@@ -220,6 +220,19 @@ Delegate to QA: Verify the current diff against APP-123 and report the findings.
 
 The Orchestrator chooses the agent tier and returns the role's result. When the assignment belongs to an existing run, it records the result there and follows the run's verification and human decision rules.
 
+### Optional external delegation
+
+Native agents remain the default. To use an external CLI for one run or role, say `Use external delegation with Command Code` or `Use external delegation with OpenCode` in the Agency request. You can set `External delegation provider` to `command-code` or `opencode` in `agency/PROJECT.md` for a project-wide choice; a prompt can override it back to `native`. Install and sign in to the selected CLI first. The Orchestrator keeps control of the run, writes a scoped brief, and dispatches only the selected role through [the external delegation rules](agency/WORKFLOW.md#optional-external-delegation).
+
+The helper is installed with the shared `agency/` directory. From the installed project root, run it with a prepared brief:
+
+```sh
+python3 agency/delegate_external.py --provider opencode --role backend \
+  --brief /path/to/brief.txt
+```
+
+Command Code uses `command-code --print` (the cross-platform form of `cmd --print`); OpenCode uses `opencode run`. Explorer, Code Reviewer, and Security Audit start in each CLI's plan mode; add `--read-only` for another read-only assignment. Runs time out after 30 minutes by default (`--timeout` changes the limit). Command Code blocks writes in print mode even with `--accept-edits`. Every writable Command Code assignment requires `--allow-headless-writes`, which passes `--yolo` for that invocation; the runner refuses to start without it. On macOS the runner also applies a file-access sandbox that limits writes to the selected project and restricts reads from the user's home directory. Writable Command Code headless assignments are unavailable through this runner on other operating systems until they have an equivalent sandbox. The external CLI uses its own permissions and account. The Orchestrator checks the returned result and workspace diff before using it in a preview, including when the process returns code 0. A failed or blocked external call is not silently retried through another provider.
+
 The [role brief and tool output rules](agency/WORKFLOW.md#role-briefs-and-tool-output) give each specialist the relevant criteria, source sections, and checks. Handoffs return the result and evidence reference with enough detail to verify the outcome.
 
 ### Subagent limits
@@ -308,6 +321,7 @@ The [update workflow](.github/workflows/update-bundled-skills.yml) belongs in th
 | [agency/WORKFLOW.md](agency/WORKFLOW.md) | Intake, execution, QA, and review rules. |
 | [agency/TOKEN-USAGE.md](agency/TOKEN-USAGE.md) | Daily token totals and usage by agent role. |
 | `agency/roles/` | Shared role instructions for all assistants. |
+| `agency/delegate_external.py` | Optional Command Code and OpenCode dispatch helper. |
 | `agency/skills/ponytail/` | Bundled implementation skill used by Backend, Frontend, and DevOps. |
 | `agency/skills/simple-english/` | Bundled writing skill used by Technical Writer for English documentation. |
 | `.agents/skills/` | Shared orchestration, planning, and verification skills. |
