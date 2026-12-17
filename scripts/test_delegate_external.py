@@ -68,6 +68,11 @@ class DelegateExternalTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(actual["argv"][:3], ["run", "--agent", "plan"])
 
+    def test_planner_uses_read_only_external_route(self):
+        result, actual = self.run_delegate("command-code", "planner")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(actual["argv"][:3], ["--print", "--permission-mode", "plan"])
+
     def test_explicit_read_only_for_qa(self):
         result, actual = self.run_delegate("opencode", "qa", extra_args=("--read-only",))
         self.assertEqual(result.returncode, 0, result.stderr)

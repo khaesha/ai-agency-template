@@ -14,7 +14,7 @@ ROLES = {
     "technical-writer", "code-reviewer", "qa", "security-audit",
 }
 COMMANDS = {"command-code": "command-code", "opencode": "opencode"}
-READ_ONLY_ROLES = {"explorer", "code-reviewer", "security-audit"}
+READ_ONLY_ROLES = {"explorer", "planner", "code-reviewer", "security-audit"}
 
 
 def sandboxed_command(command, project):
