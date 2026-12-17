@@ -11,6 +11,7 @@ import unittest
 
 
 SCRIPT = Path(__file__).resolve().parent.parent / "agency" / "delegate_external.py"
+DELEGATION = SCRIPT.parent / "delegation"
 
 
 class DelegateExternalTests(unittest.TestCase):
@@ -21,6 +22,7 @@ class DelegateExternalTests(unittest.TestCase):
             role_dir.mkdir(parents=True)
             installed_script = root / "agency" / "delegate_external.py"
             shutil.copyfile(SCRIPT, installed_script)
+            shutil.copytree(DELEGATION, root / "agency" / "delegation")
             (role_dir / (role.upper() + ".md")).write_text("Role instructions\n")
             brief = root / "brief.txt"
             brief.write_text("Check the assigned change.\n")
