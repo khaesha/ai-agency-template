@@ -17,10 +17,11 @@ def validate(read_only, allow_headless_writes):
         )
 
 
-def build_command(binary, prompt, model, read_only):
+def build_command(binary, prompt, model, read_only, tier):
     mode = ["--permission-mode", "plan"] if read_only else ["--yolo"]
     model_args = ["--model", model] if model else []
-    return [binary, "--print", *mode, *model_args, prompt]
+    effort = {"standard": "low", "advanced": "medium"}[tier]
+    return [binary, "--print", *mode, *model_args, "--effort", effort, prompt]
 
 
 def run(command, project, timeout, allow_headless_writes):

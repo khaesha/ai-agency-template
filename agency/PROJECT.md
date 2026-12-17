@@ -8,6 +8,7 @@ Edit this file as needed. Every entry is optional. Leave a value blank or set it
 | Concurrent subagents | `2` |
 | New subagents per run | `N/A` (no default creation limit) |
 | External delegation provider | `native` (`command-code` or `opencode` only when explicitly selected) |
+| External runtime and model routing | Review the draft role-specific model IDs, OpenCode `free_only` policy, and timeout ceiling in [`agency/delegation/runtime.json`](delegation/runtime.json) before external dispatch. |
 | Token log time zone | `Asia/Jakarta` (WIB) |
 | Issue tracker for ticket IDs (tracker and project or repository) | |
 | Ticket, task, or existing plan | |
