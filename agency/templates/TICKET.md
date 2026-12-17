@@ -27,7 +27,14 @@
 
 ## Model routing
 
-- <role and phase or implementation step, tier, agent, and reason. Append any fallback, escalation, or client-confirmed model.>
+Record each route before the phase begins. Use `main session` only with a fallback reason. Add rows for other owners, reviews, audits, or retests.
+
+| Assignment | Tier | Agent and provider | Reason or fallback |
+| --- | --- | --- | --- |
+| Planner intake | <tier> | <agent and provider> | <reason or fallback> |
+| QA test planning | <tier> | <agent and provider> | <reason or fallback> |
+| Implementation: <owner> | <tier> | <agent and provider> | <reason or fallback> |
+| QA final verification | <tier> | <agent and provider> | <reason or fallback> |
 
 ## Test plan
 

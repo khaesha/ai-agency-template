@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "max_timeout_seconds": 1800,
+  "providers": {
+    "command-code": {
+      "models": {
+        "standard": "deepseek/deepseek-v4.1-flash",
+        "advanced": "gpt-6.2-sol"
+      },
+      "roles": {
+        "explorer": { "standard": "gpt-6-luna" },
+        "planner": { "advanced": "zai-org/glm-5.3" },
+        "backend": { "standard": "deepseek/deepseek-v4.1-flash", "advanced": "moonshotai/kimi-k2.7-code" },
+        "frontend": { "standard": "minimaxai/minimax-m3", "advanced": "moonshotai/kimi-k2.7-code" },
+        "devops": { "standard": "qwen/qwen3.7-plus", "advanced": "gpt-6.2-sol" },
+        "technical-writer": { "standard": "claude-haiku-5-5", "advanced": "mistral/mistral-large-4" },
+        "code-reviewer": { "advanced": "zai-org/glm-5.3" },
+        "qa": { "standard": "gpt-6-luna", "advanced": "zai-org/glm-5.3" },
+        "security-audit": { "advanced": "gpt-6.2-sol" }
+      }
+    },
+    "opencode": {
+      "free_only": true,
+      "models": {
+        "standard": "opencode/deepseek-v4.1-flash-free",
+        "advanced": "opencode/hy4-flash-free"
+      },
+      "roles": {
+        "explorer": { "standard": "opencode/mimo-v2.6-flash-free" },
+        "planner": { "advanced": "opencode/hy4-flash-free" },
+        "backend": { "standard": "opencode/deepseek-v4.1-flash-free", "advanced": "opencode/hy4-flash-free" },
+        "frontend": { "standard": "opencode/mimo-v2.6-flash-free", "advanced": "opencode/hy4-flash-free" },
+        "devops": { "standard": "opencode/deepseek-v4.1-flash-free", "advanced": "opencode/hy4-flash-free" },
+        "technical-writer": { "standard": "opencode/deepseek-v4.1-flash-free", "advanced": "opencode/hy4-flash-free" },
+        "code-reviewer": { "advanced": "opencode/hy4-flash-free" },
+        "qa": { "standard": "opencode/mimo-v2.6-flash-free", "advanced": "opencode/hy4-flash-free" },
+        "security-audit": { "advanced": "opencode/deepseek-v4.1-flash-free" }
+      }
+    }
+  }
+}

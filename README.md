@@ -204,7 +204,7 @@ Each file in `agency/roles/` gives reusable instructions for a responsibility. T
 
 The Orchestrator coordinates the work, updates the run records, and waits for your preview decision. It can use a named subagent, brief a generic subagent with the same role file, or carry out the relevant roles in sequence in one session.
 
-The [main session is the default for small direct tickets](agency/WORKFLOW.md#main-session-for-small-tickets) with one implementation owner, understood contracts, and known checks. The Orchestrator still prepares the test plan, runs QA, and creates the preview. It applies the review, audit, and delegation rules if they become relevant.
+The Orchestrator [delegates applicable roles for small direct tickets](agency/WORKFLOW.md#role-delegation-for-small-tickets), including Planner, the implementation owner, and QA. The Orchestrator still owns the run record and preview. A main-session fallback needs a stated reason.
 
 During planning, the assistant checks whether the planned change would make existing documentation inaccurate. For example, changing an API response can require an update to its documented example even if the ticket only mentions the API. The documentation task and its acceptance criterion go into the same ticket or selected PLAN. QA checks that criterion, and the Orchestrator records the result in the same preview.
 
@@ -220,13 +220,28 @@ Delegate to QA: Verify the current diff against APP-123 and report the findings.
 
 The Orchestrator chooses the agent tier and returns the role's result. When the assignment belongs to an existing run, it records the result there and follows the run's verification and human decision rules.
 
+### Optional external delegation
+
+Native agents remain the default. To use an external CLI for one run or role, say `Use external delegation with Command Code` or `Use external delegation with OpenCode` in the Agency request. You can set `External delegation provider` to `command-code` or `opencode` in `agency/PROJECT.md` for a project-wide choice; a prompt can override it back to `native`. Install and sign in to the selected CLI first. The Orchestrator keeps control of the run, writes a scoped brief, and dispatches only the selected role through [the external delegation rules](agency/WORKFLOW.md#optional-external-delegation).
+
+The entry point and its [provider adapters](agency/delegation/README.md) are installed with the shared `agency/` directory. From the installed project root, run it with a prepared brief:
+
+```sh
+python3 agency/delegate_external.py --provider opencode --role backend \
+  --tier standard --brief /path/to/brief.txt
+```
+
+[`agency/delegation/runtime.json`](agency/delegation/runtime.json) has draft role-specific Standard and Advanced models for both providers. OpenCode routes use only free Console variants, and `free_only` blocks paid overrides. Review the [routing table and availability notes](agency/delegation/README.md) before first use. The runner refuses to start without a model ID. Roles with both tiers require `--tier`; Explorer uses Standard and Planner, Code Reviewer, and Security Audit use Advanced. Command Code uses `command-code --print` (the cross-platform form of `cmd --print`); OpenCode uses `opencode run`. Explorer, Planner, Code Reviewer, and Security Audit start in each CLI's plan mode; add `--read-only` for another read-only assignment. Runs time out after 30 minutes by default; `--timeout` can shorten the configured ceiling. Command Code blocks writes in print mode even with `--accept-edits`. Every writable Command Code assignment requires `--allow-headless-writes`, which passes `--yolo` for that invocation; the runner refuses to start without it. On macOS the runner also applies a file-access sandbox that limits writes to the selected project and restricts reads from the user's home directory. Writable Command Code headless assignments are unavailable through this runner on other operating systems until they have an equivalent sandbox. The external CLI uses its own permissions and account. The Orchestrator checks the returned result and workspace diff before using it in a preview, including when the process returns code 0. A failed or blocked external call is not silently retried through another provider.
+
+Command Code dispatches Standard roles with `--effort low` and Advanced roles with `--effort medium`. OpenCode free-model thinking follows its model or client default until supported variants are verified. See the [external routing details](agency/delegation/README.md).
+
 The [role brief and tool output rules](agency/WORKFLOW.md#role-briefs-and-tool-output) give each specialist the relevant criteria, source sections, and checks. Handoffs return the result and evidence reference with enough detail to verify the outcome.
 
 ### Subagent limits
 
-The Orchestrator runs up to **2 subagents at a time** and creates up to **3 new subagents per run ID**. The creation count carries over when you resume the run or move to the next PLAN in the same backlog. When both slots are occupied, the next assignment waits. When the creation allowance is used up, the Orchestrator reuses a suitable agent or handles the assignment in the main session. Required QA and reviews still apply.
+The Orchestrator runs up to **2 subagents at a time**. When both slots are occupied, the next assignment waits. There is **no default cap on new subagents per run ID**, so later phases and revisions can still use the appropriate roles. Required QA and reviews still apply.
 
-You can lower either limit in [agency/PROJECT.md](agency/PROJECT.md) or in a run's prompt. The [workflow rules](agency/WORKFLOW.md#subagent-limits) apply across supported assistants. Client-level limits can also apply.
+You can lower the concurrent limit or set an explicit creation cap in [agency/PROJECT.md](agency/PROJECT.md) or in a run's prompt. The [workflow rules](agency/WORKFLOW.md#subagent-limits) apply across supported assistants. Client-level limits can also apply.
 
 ### Daily token log
 
@@ -242,7 +257,7 @@ Choose the Orchestrator's model within the ceiling below and set effort to `medi
 | --- | --- |
 | Explorer | Groups related read-only searches into one assignment using Luna on Codex or Haiku on Claude Code. The main session can handle quick lookups and fallback searches. |
 | Backend, Frontend, DevOps, Technical Writer, and QA | Use Standard for bounded work and Advanced for complex or higher-risk assignments. Choose QA's tier separately for test planning and verification. |
-| Planner, Code Reviewer, and Security Audit | Use Advanced when the role runs as a subagent. The Orchestrator can plan a small direct ticket in the main session. |
+| Planner, Code Reviewer, and Security Audit | Use Advanced when the role runs as a subagent. Delegate Planner for small direct tickets too; Code Reviewer and Security Audit keep their existing triggers. |
 
 | Client | Agent definitions | Standard | Advanced | Model family ceiling |
 | --- | --- | --- | --- | --- |
@@ -308,6 +323,8 @@ The [update workflow](.github/workflows/update-bundled-skills.yml) belongs in th
 | [agency/WORKFLOW.md](agency/WORKFLOW.md) | Intake, execution, QA, and review rules. |
 | [agency/TOKEN-USAGE.md](agency/TOKEN-USAGE.md) | Daily token totals and usage by agent role. |
 | `agency/roles/` | Shared role instructions for all assistants. |
+| `agency/delegate_external.py` | Optional Command Code and OpenCode dispatch helper. |
+| `agency/delegation/` | Shared dispatch rules, provider adapters, and the macOS sandbox for Command Code writes. |
 | `agency/skills/ponytail/` | Bundled implementation skill used by Backend, Frontend, and DevOps. |
 | `agency/skills/simple-english/` | Bundled writing skill used by Technical Writer for English documentation. |
 | `.agents/skills/` | Shared orchestration, planning, and verification skills. |

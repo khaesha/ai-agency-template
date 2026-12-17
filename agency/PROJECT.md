@@ -6,7 +6,9 @@ Edit this file as needed. Every entry is optional. Leave a value blank or set it
 | --- | --- |
 | Intake mode | `auto` (`direct` for one reviewable item, `backlog` for several) |
 | Concurrent subagents | `2` |
-| New subagents per run | `3` |
+| New subagents per run | `N/A` (no default creation limit) |
+| External delegation provider | `native` (`command-code` or `opencode` only when explicitly selected) |
+| External runtime and model routing | Review the draft role-specific model IDs, OpenCode `free_only` policy, and timeout ceiling in [`agency/delegation/runtime.json`](delegation/runtime.json) before external dispatch. |
 | Token log time zone | `Asia/Jakarta` (WIB) |
 | Issue tracker for ticket IDs (tracker and project or repository) | |
 | Ticket, task, or existing plan | |
@@ -27,4 +29,4 @@ Use repository-relative paths, accessible paths outside the repository, links, t
 
 The prompt can add, replace, or exclude particular defaults for the current run. To start a ticket without the project's other reference documents, for example, say “Use the ticket text and the repository only.” The Orchestrator records the effective mode and sources in the run. Update an existing run's scope explicitly if new input changes what will be reviewed.
 
-Use lower whole numbers to tighten the [subagent limits](WORKFLOW.md#subagent-limits) for a project or run. Either limit set to `0` uses the main session for all assignments. A blank or `N/A` uses the workflow default.
+Use a lower whole number to tighten concurrent assignments, or a nonnegative whole number to cap new subagents per run. Setting either limit to `0` uses the main session for all assignments. A blank or `N/A` uses the workflow default; there is no default creation cap.
