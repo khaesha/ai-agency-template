@@ -21,6 +21,12 @@ def resolve(path, provider, role, tier, model_override, timeout_override):
     maximum = config.get("max_timeout_seconds")
     if type(maximum) is not int or maximum < 1:
         raise ValueError("max_timeout_seconds must be a positive integer")
+    timeout_defaults = config.get("timeout_seconds")
+    if not isinstance(timeout_defaults, dict) or set(timeout_defaults) != {"standard", "advanced"}:
+        raise ValueError("timeout_seconds must define standard and advanced")
+    for value in timeout_defaults.values():
+        if type(value) is not int or value < 1 or value > maximum:
+            raise ValueError("timeout_seconds values must be positive integers up to max_timeout_seconds")
     providers = config.get("providers")
     if not isinstance(providers, dict) or provider not in providers:
         raise ValueError(f"Missing external runtime provider: {provider}")
@@ -34,6 +40,15 @@ def resolve(path, provider, role, tier, model_override, timeout_override):
     if not required_tier and not tier:
         raise ValueError(f"--tier is required for {role}")
     selected_tier = required_tier or tier
+    limits_config = config.get("limits")
+    if not isinstance(limits_config, dict) or not isinstance(limits_config.get(provider), dict):
+        raise ValueError(f"Missing external runtime limits: {provider}")
+    limits = limits_config[provider].get(selected_tier)
+    if not isinstance(limits, dict) or not limits:
+        raise ValueError(f"Missing {selected_tier} limits for {provider}")
+    for name, value in limits.items():
+        if type(value) is not int or value < 1:
+            raise ValueError(f"{provider} {selected_tier} limit {name} must be a positive integer")
     role_routes = provider_config.get("roles", {})
     if not isinstance(role_routes, dict):
         raise ValueError(f"Invalid role routing for {provider}")
@@ -53,7 +68,7 @@ def resolve(path, provider, role, tier, model_override, timeout_override):
         raise ValueError(f"free_only must be a boolean for {provider}")
     if free_only and not (model.startswith("opencode/") and model.endswith("-free")):
         raise ValueError(f"{provider} is configured for free models only: {model}")
-    timeout = maximum if timeout_override is None else timeout_override
+    timeout = timeout_defaults[selected_tier] if timeout_override is None else timeout_override
     if timeout < 1 or timeout > maximum:
         raise ValueError(f"--timeout must be between 1 and {maximum} seconds")
-    return selected_tier, model, timeout
+    return selected_tier, model, timeout, limits
