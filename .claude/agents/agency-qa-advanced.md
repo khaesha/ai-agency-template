@@ -1,7 +1,7 @@
 ---
 name: agency-qa-advanced
 description: Plan or perform complex verification across services or investigate hard-to-reproduce failures.
-model: opus
+model: sonnet
 effort: medium
 ---
 

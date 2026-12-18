@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import time
+from types import SimpleNamespace
 
 from . import preflight
 from .adapters import command_code, opencode
@@ -169,12 +170,23 @@ def main():
     start = time.monotonic()
     try:
         result = adapter.run(command, project, timeout, args.allow_headless_writes, env)
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as error:
         finished_at = datetime.now(timezone.utc)
+        partial = SimpleNamespace(
+            stdout=error.stdout.decode("utf-8", "replace") if isinstance(error.stdout, bytes) else (error.stdout or ""),
+            stderr=error.stderr.decode("utf-8", "replace") if isinstance(error.stderr, bytes) else (error.stderr or ""),
+            returncode=124,
+        )
+        metadata = adapter.parse_output(partial)
+        if partial.stderr:
+            sys.stderr.write(partial.stderr)
+        timeout_error = f"exceeded the {timeout}-second timeout"
+        if metadata.get("error"):
+            timeout_error += f"; {metadata['error']}"
         write_trace(args, project, build_record(
             args, tier, model, read_only, timeout, limits, started_at, finished_at,
             round(time.monotonic() - start, 3), 124, "timeout", False,
-            error=f"exceeded the {timeout}-second timeout", environment=report,
+            metadata=metadata, error=timeout_error, environment=report,
         ))
         parser.exit(124, f"{args.provider} exceeded the {timeout}-second timeout\n")
     except (OSError, ValueError) as error:

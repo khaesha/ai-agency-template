@@ -1,7 +1,7 @@
 ---
 name: agency-planner
 description: Prepare a ticket, feature backlog, or PLAN breakdown with acceptance criteria.
-model: opus
+model: sonnet
 effort: medium
 ---
 

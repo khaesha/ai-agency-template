@@ -1,7 +1,7 @@
 ---
 name: agency-devops-advanced
 description: Handle DevOps changes with infrastructure, deployment permissions, or rollout and recovery risk.
-model: opus
+model: sonnet
 effort: medium
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: agency-technical-writer-advanced
 description: Write and verify technical documentation that requires reconciling conflicting contracts, migration guidance, or other source material.
-model: opus
+model: sonnet
 effort: medium
 ---
 

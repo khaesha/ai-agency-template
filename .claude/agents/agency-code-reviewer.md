@@ -1,7 +1,7 @@
 ---
 name: agency-code-reviewer
 description: Review the integrated change for correctness, regressions, compatibility, and maintainability.
-model: opus
+model: sonnet
 effort: medium
 ---
 

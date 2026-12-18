@@ -2,7 +2,7 @@
   "version": 1,
   "max_timeout_seconds": 1800,
   "timeout_seconds": {
-    "standard": 600,
+    "standard": 900,
     "advanced": 1200
   },
   "limits": {
@@ -23,13 +23,13 @@
       },
       "roles": {
         "explorer": { "standard": "gpt-6-luna" },
-        "planner": { "advanced": "zai-org/glm-5.3" },
-        "backend": { "standard": "deepseek/deepseek-v4.1-flash", "advanced": "moonshotai/kimi-k2.7-code" },
-        "frontend": { "standard": "minimaxai/minimax-m3", "advanced": "moonshotai/kimi-k2.7-code" },
-        "devops": { "standard": "qwen/qwen3.7-plus", "advanced": "gpt-6.2-sol" },
+        "planner": { "advanced": "minimax/minimax-m4" },
+        "backend": { "standard": "deepseek/deepseek-v4.1-flash", "advanced": "minimax/minimax-m4" },
+        "frontend": { "standard": "minimaxai/minimax-m3", "advanced": "minimax/minimax-m4" },
+        "devops": { "standard": "qwen/qwen3.8-flash", "advanced": "gpt-6.2-sol" },
         "technical-writer": { "standard": "claude-haiku-5-5", "advanced": "mistral/mistral-large-4" },
-        "code-reviewer": { "advanced": "zai-org/glm-5.3" },
-        "qa": { "standard": "gpt-6-luna", "advanced": "zai-org/glm-5.3" },
+        "code-reviewer": { "advanced": "minimax/minimax-m4" },
+        "qa": { "standard": "gpt-6-luna", "advanced": "minimax/minimax-m4" },
         "security-audit": { "advanced": "gpt-6.2-sol" }
       }
     },

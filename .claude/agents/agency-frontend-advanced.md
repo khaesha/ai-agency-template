@@ -1,7 +1,7 @@
 ---
 name: agency-frontend-advanced
 description: Handle Frontend implementation that requires deeper diagnosis or carries material risk to shared client behavior or contracts.
-model: opus
+model: sonnet
 effort: medium
 ---
 

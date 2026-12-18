@@ -1,7 +1,7 @@
 ---
 name: agency-backend-advanced
 description: Handle Backend implementation that requires deeper diagnosis or carries material compatibility, data, or integration risk.
-model: opus
+model: sonnet
 effort: medium
 ---
 

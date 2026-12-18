@@ -17,7 +17,7 @@ DELEGATION = SCRIPT.parent / "delegation"
 class DelegateExternalTests(unittest.TestCase):
     def run_delegate(self, provider, role, model=None, extra_args=(), exit_code=0,
                      models=None, free_only=None, stdout="", files=None,
-                     binaries=(), create_skills=True):
+                     binaries=(), create_skills=True, sleep_seconds=0):
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as home:
             root = Path(directory)
             role_dir = root / "agency" / "roles"
@@ -65,7 +65,9 @@ class DelegateExternalTests(unittest.TestCase):
                 "'argv': sys.argv[1:], 'cwd': os.getcwd(), "
                 "'opencode_config': os.environ.get('OPENCODE_CONFIG_CONTENT')}))\n"
                 f"sys.stdout.write({stdout!r})\n"
-                f"sys.exit({exit_code})\n"
+                "sys.stdout.flush()\n"
+                + (f"import time\ntime.sleep({sleep_seconds})\n" if sleep_seconds else "")
+                + f"sys.exit({exit_code})\n"
             )
             binary.chmod(0o755)
             sandbox = root / "sandbox-exec"
@@ -124,7 +126,7 @@ class DelegateExternalTests(unittest.TestCase):
     def test_draft_command_code_model_route(self):
         result, actual = self.run_delegate("command-code", "planner")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(actual["argv"][3:5], ["--model", "zai-org/glm-5.3"])
+        self.assertEqual(actual["argv"][3:5], ["--model", "minimax/minimax-m4"])
         self.assertEqual(actual["argv"][5:7], ["--effort", "medium"])
 
     def test_draft_opencode_model_route(self):
@@ -217,6 +219,27 @@ class DelegateExternalTests(unittest.TestCase):
         for model in [*routes["models"].values(), *(model for role in routes["roles"].values()
                                                      for model in role.values())]:
             self.assertTrue(model.startswith("opencode/") and model.endswith("-free"), model)
+
+    def test_command_code_routes_support_tier_effort(self):
+        efforts = {
+            "deepseek/deepseek-v4.1-flash": {"off", "low", "high", "max"},
+            "gpt-6.2-sol": {"low", "medium", "high", "xhigh", "max"},
+            "gpt-6-luna": {"low", "medium", "high", "xhigh", "max"},
+            "minimax/minimax-m4": {"low", "medium", "high", "xhigh", "max"},
+            "minimaxai/minimax-m3": {"low", "medium", "high"},
+            "qwen/qwen3.8-flash": {"low", "medium", "xhigh"},
+            "claude-haiku-5-5": {"low", "medium", "high", "xhigh", "max"},
+            "mistral/mistral-large-4": {"low", "medium", "high"},
+        }
+        required = {"standard": "low", "advanced": "medium"}
+        config = json.loads((DELEGATION / "runtime.json").read_text())
+        routes = config["providers"]["command-code"]
+        for tier, model in [
+            *routes["models"].items(),
+            *(model for role in routes["roles"].values() for model in role.items()),
+        ]:
+            self.assertIn(model, efforts, model)
+            self.assertIn(required[tier], efforts[model], f"{model} ({tier})")
 
     def test_command_code_sets_turn_limit_by_tier(self):
         reviewer, reviewer_call = self.run_delegate("command-code", "code-reviewer", "example-model")
@@ -331,6 +354,32 @@ class DelegateExternalTests(unittest.TestCase):
         trace = actual["traces"][-1]
         self.assertEqual(trace["status"], "failed")
         self.assertEqual(trace["error"], "Model unavailable: x")
+
+    def test_opencode_timeout_records_partial_output(self):
+        output = "\n".join([
+            json.dumps({"type": "step_start"}),
+            json.dumps({"type": "tool_use", "part": {"type": "tool"}}),
+            json.dumps({"type": "step_finish", "part": {
+                "type": "step-finish", "reason": "tool-calls", "cost": 0,
+                "tokens": {"input": 10, "output": 2, "reasoning": 1, "cache": {"read": 3, "write": 0}},
+            }}),
+            json.dumps({"type": "text", "part": {"type": "text", "text": "Partial progress."}}),
+        ]) + "\n"
+        result, actual = self.run_delegate(
+            "opencode", "backend", extra_args=("--tier", "standard", "--timeout", "1"),
+            stdout=output, sleep_seconds=5,
+        )
+        self.assertEqual(result.returncode, 124)
+        self.assertIn("exceeded the 1-second timeout", result.stderr)
+        trace = actual["traces"][-1]
+        self.assertEqual(trace["status"], "timeout")
+        self.assertEqual(trace["exit_code"], 124)
+        self.assertEqual(trace["requests"], 1)
+        self.assertEqual(trace["tool_calls"], 1)
+        self.assertEqual(trace["usage"], {
+            "input": 10, "output": 2, "reasoning": 1, "cache_read": 3, "cache_write": 0, "cost": 0,
+        })
+        self.assertEqual(trace["summary"], "Partial progress.")
 
     def test_preflight_reports_ok_with_skills_and_cli(self):
         result, actual = self.run_delegate("opencode", "explorer", extra_args=("--preflight",))

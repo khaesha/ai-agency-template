@@ -1,7 +1,7 @@
 ---
 name: agency-security-audit
 description: Review scoped changes for security risks and report evidence, impact, and remediation.
-model: opus
+model: sonnet
 effort: medium
 ---
 
