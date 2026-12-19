@@ -17,20 +17,31 @@
   },
   "providers": {
     "command-code": {
+      "efforts": {
+        "deepseek/deepseek-v4.1-flash": "low",
+        "gpt-6-luna": "low",
+        "minimaxai/minimax-m3": "low",
+        "qwen/qwen3.8-flash": "low",
+        "claude-haiku-5-5": "low",
+        "minimax/minimax-m4": "medium",
+        "qwen/qwen3.8-max": "medium",
+        "xai/grok-4.5": "medium",
+        "google/gemini-3.8-flash": "medium"
+      },
       "models": {
         "standard": "deepseek/deepseek-v4.1-flash",
-        "advanced": "gpt-6.2-sol"
+        "advanced": "minimax/minimax-m4"
       },
       "roles": {
         "explorer": { "standard": "gpt-6-luna" },
         "planner": { "advanced": "minimax/minimax-m4" },
         "backend": { "standard": "deepseek/deepseek-v4.1-flash", "advanced": "minimax/minimax-m4" },
         "frontend": { "standard": "minimaxai/minimax-m3", "advanced": "minimax/minimax-m4" },
-        "devops": { "standard": "qwen/qwen3.8-flash", "advanced": "gpt-6.2-sol" },
-        "technical-writer": { "standard": "claude-haiku-5-5", "advanced": "mistral/mistral-large-4" },
+        "devops": { "standard": "qwen/qwen3.8-flash", "advanced": "qwen/qwen3.8-max" },
+        "technical-writer": { "standard": "claude-haiku-5-5", "advanced": "google/gemini-3.8-flash" },
         "code-reviewer": { "advanced": "minimax/minimax-m4" },
         "qa": { "standard": "gpt-6-luna", "advanced": "minimax/minimax-m4" },
-        "security-audit": { "advanced": "gpt-6.2-sol" }
+        "security-audit": { "advanced": "xai/grok-4.5" }
       }
     },
     "opencode": {

@@ -19,10 +19,10 @@ def validate(read_only, allow_headless_writes):
         )
 
 
-def build_command(binary, prompt, model, read_only, tier, limits):
+def build_command(binary, prompt, model, read_only, tier, limits, effort=None):
     mode = ["--permission-mode", "plan"] if read_only else ["--yolo"]
     model_args = ["--model", model] if model else []
-    effort = {"standard": "low", "advanced": "medium"}[tier]
+    effort = effort or {"standard": "low", "advanced": "medium"}[tier]
     turns = limits.get("max_turns")
     turn_args = ["--max-turns", str(turns)] if turns else []
     return [

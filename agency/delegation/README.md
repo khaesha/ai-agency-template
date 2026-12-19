@@ -10,11 +10,11 @@
 | Planner | `minimax/minimax-m4` | `opencode/hy4-flash-free` |
 | Backend | `deepseek/deepseek-v4.1-flash` / `minimax/minimax-m4` | `opencode/deepseek-v4.1-flash-free` / `opencode/hy4-flash-free` |
 | Frontend | `minimaxai/minimax-m3` / `minimax/minimax-m4` | `opencode/mimo-v2.6-flash-free` / `opencode/hy4-flash-free` |
-| DevOps | `qwen/qwen3.8-flash` / `gpt-6.2-sol` | `opencode/deepseek-v4.1-flash-free` / `opencode/hy4-flash-free` |
-| Technical Writer | `claude-haiku-5-5` / `mistral/mistral-large-4` | `opencode/deepseek-v4.1-flash-free` / `opencode/hy4-flash-free` |
+| DevOps | `qwen/qwen3.8-flash` / `qwen/qwen3.8-max` | `opencode/deepseek-v4.1-flash-free` / `opencode/hy4-flash-free` |
+| Technical Writer | `claude-haiku-5-5` / `google/gemini-3.8-flash` | `opencode/deepseek-v4.1-flash-free` / `opencode/hy4-flash-free` |
 | Code Reviewer | `minimax/minimax-m4` | `opencode/hy4-flash-free` |
 | QA | `gpt-6-luna` / `minimax/minimax-m4` | `opencode/mimo-v2.6-flash-free` / `opencode/hy4-flash-free` |
-| Security Audit | `gpt-6.2-sol` | `opencode/deepseek-v4.1-flash-free` |
+| Security Audit | `xai/grok-4.5` | `opencode/deepseek-v4.1-flash-free` |
 
 OpenCode routes use only the three models marked free in the [Console catalog](https://opencode.ai/docs/console/models/): DeepSeek V4.1 Flash for code and security review, MiMo V2.6 Flash for quick exploration and interface or QA work, and Hy4 Flash for broader Advanced assignments. Their free periods are limited. The `free_only` setting rejects a paid `--model` override as well as a paid configured route; changing this policy requires an explicit configuration edit. Advanced here means a more demanding assignment and does not promise a paid-model quality level. Keep the normal [risk criteria and verification rules](../WORKFLOW.md#model-routing), especially for security work. OpenCode says DeepSeek and Hy4 follow zero-retention policies; review the [privacy terms](https://opencode.ai/docs/console/models/#privacy) before sending sensitive project material.
 
@@ -32,7 +32,7 @@ Each invocation appends one JSON Lines record to `agency/runs/delegation-usage.j
 
 `preflight.py` checks the environment before launch. Run it alone with `--preflight` (provider and role are required; the brief is optional) to print the JSON report without dispatching. The report covers `command` (provider CLI on `PATH`), `skills` (the bundled AI Agency skill files are readable), `dependencies` (Node manifests with dependencies have a local `node_modules`; Python manifests without a detected `.venv` or `venv` are reported as notes), and `codegraph` (available only when `.codegraph/` exists and the `codegraph` CLI or a provider MCP configuration is present). Missing skill files or CLI block dispatch; incomplete dependencies produce a warning and a prompt note; the report is added to the prompt and trace.
 
-Command Code receives `--effort low` for Standard and `--effort medium` for Advanced, matching Agency routing. A selected model must support the requested level; treat a provider rejection as a blocker. The routed model IDs support their tier effort in Command Code's model catalog; check the catalog when you change a route. OpenCode currently receives only its selected free model ID and uses that model's configured or default thinking behavior. Free model variants have not been verified for consistent `low` and `medium` controls, so the dispatcher does not append a variant or change OpenCode's reasoning settings. Record its effective thinking level only when OpenCode reports it.
+Command Code receives the static effort configured for the selected model in `efforts` in `runtime.json`, not a tier-derived value. Each routed model needs an entry that its Command Code model supports; a `--model` override without an entry falls back to `low` for Standard and `medium` for Advanced. Check the model catalog before changing a route, and treat a provider rejection as a blocker. The routed model IDs and their efforts were verified on 2026-12-19 with Command Code 1.100.1 on a GOAT plan. OpenCode currently receives only its selected free model ID and uses that model's configured or default thinking behavior. Free model variants have not been verified for consistent `low` and `medium` controls, so the dispatcher does not append a variant or change OpenCode's reasoning settings. Record its effective thinking level only when OpenCode reports it.
 
 Example using the Standard Backend route in OpenCode:
 

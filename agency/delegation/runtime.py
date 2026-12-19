@@ -33,6 +33,12 @@ def resolve(path, provider, role, tier, model_override, timeout_override):
     provider_config = providers[provider]
     if not isinstance(provider_config, dict) or not isinstance(provider_config.get("models"), dict):
         raise ValueError(f"Missing model routing for {provider}")
+    effort_routes = provider_config.get("efforts", {})
+    if not isinstance(effort_routes, dict):
+        raise ValueError(f"Invalid effort routing for {provider}")
+    for model_id, level in effort_routes.items():
+        if not isinstance(model_id, str) or not model_id.strip() or not isinstance(level, str) or not level.strip():
+            raise ValueError(f"{provider} efforts must map model IDs to effort levels")
 
     required_tier = ROLE_TIERS.get(role)
     if required_tier and tier and tier != required_tier:
@@ -68,7 +74,10 @@ def resolve(path, provider, role, tier, model_override, timeout_override):
         raise ValueError(f"free_only must be a boolean for {provider}")
     if free_only and not (model.startswith("opencode/") and model.endswith("-free")):
         raise ValueError(f"{provider} is configured for free models only: {model}")
+    effort = effort_routes.get(model)
+    if effort is None:
+        effort = {"standard": "low", "advanced": "medium"}[selected_tier]
     timeout = timeout_defaults[selected_tier] if timeout_override is None else timeout_override
     if timeout < 1 or timeout > maximum:
         raise ValueError(f"--timeout must be between 1 and {maximum} seconds")
-    return selected_tier, model, timeout, limits
+    return selected_tier, model, timeout, limits, effort

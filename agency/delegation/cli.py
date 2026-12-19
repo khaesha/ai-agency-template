@@ -120,7 +120,7 @@ def main():
         print(json.dumps(report, indent=2, sort_keys=True))
         return 0 if report["ok"] else 1
     try:
-        tier, model, timeout, limits = resolve(
+        tier, model, timeout, limits, effort = resolve(
             project / "agency" / "delegation" / "runtime.json",
             args.provider, args.role, args.tier, args.model, args.timeout,
         )
@@ -164,7 +164,7 @@ def main():
         f"Environment preflight:\n{environment}\n\n"
         f"Assignment:\n{brief}\n"
     )
-    command = adapter.build_command(binary, prompt, model, read_only, tier, limits)
+    command = adapter.build_command(binary, prompt, model, read_only, tier, limits, effort)
     env = adapter.build_env(read_only, limits)
     started_at = datetime.now(timezone.utc)
     start = time.monotonic()

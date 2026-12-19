@@ -223,23 +223,43 @@ class DelegateExternalTests(unittest.TestCase):
     def test_command_code_routes_support_tier_effort(self):
         efforts = {
             "deepseek/deepseek-v4.1-flash": {"off", "low", "high", "max"},
-            "gpt-6.2-sol": {"low", "medium", "high", "xhigh", "max"},
             "gpt-6-luna": {"low", "medium", "high", "xhigh", "max"},
             "minimax/minimax-m4": {"low", "medium", "high", "xhigh", "max"},
             "minimaxai/minimax-m3": {"low", "medium", "high"},
             "qwen/qwen3.8-flash": {"low", "medium", "xhigh"},
             "claude-haiku-5-5": {"low", "medium", "high", "xhigh", "max"},
-            "mistral/mistral-large-4": {"low", "medium", "high"},
+            "qwen/qwen3.8-max": {"low", "medium", "xhigh"},
+            "xai/grok-4.5": {"low", "medium", "high"},
+            "google/gemini-3.8-flash": {"low", "medium", "high"},
         }
-        required = {"standard": "low", "advanced": "medium"}
         config = json.loads((DELEGATION / "runtime.json").read_text())
         routes = config["providers"]["command-code"]
+        configured_efforts = routes["efforts"]
         for tier, model in [
             *routes["models"].items(),
             *(model for role in routes["roles"].values() for model in role.items()),
         ]:
             self.assertIn(model, efforts, model)
-            self.assertIn(required[tier], efforts[model], f"{model} ({tier})")
+            self.assertIn(model, configured_efforts, f"missing static effort for {model}")
+            self.assertIn(configured_efforts[model], efforts[model], f"{model} ({tier})")
+
+    def test_command_code_uses_static_model_effort(self):
+        cases = [
+            ("planner", (), "minimax/minimax-m4", "medium"),
+            ("devops", ("--tier", "standard", "--allow-headless-writes"), "qwen/qwen3.8-flash", "low"),
+            ("devops", ("--tier", "advanced", "--allow-headless-writes"), "qwen/qwen3.8-max", "medium"),
+            ("security-audit", (), "xai/grok-4.5", "medium"),
+            ("technical-writer", ("--tier", "advanced", "--allow-headless-writes"),
+             "google/gemini-3.8-flash", "medium"),
+        ]
+        for role, extra_args, model, effort in cases:
+            with self.subTest(role=role, extra_args=extra_args):
+                result, actual = self.run_delegate("command-code", role, extra_args=extra_args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                index = actual["argv"].index("--model")
+                self.assertEqual(actual["argv"][index + 1], model)
+                index = actual["argv"].index("--effort")
+                self.assertEqual(actual["argv"][index + 1], effort)
 
     def test_command_code_sets_turn_limit_by_tier(self):
         reviewer, reviewer_call = self.run_delegate("command-code", "code-reviewer", "example-model")
