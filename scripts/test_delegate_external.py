@@ -243,6 +243,15 @@ class DelegateExternalTests(unittest.TestCase):
             self.assertIn(model, configured_efforts, f"missing static effort for {model}")
             self.assertIn(configured_efforts[model], efforts[model], f"{model} ({tier})")
 
+    def test_external_prompt_scopes_role_context(self):
+        result, actual = self.run_delegate("command-code", "planner")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        prompt = actual["argv"][-1]
+        self.assertIn("agency/roles/PLANNER.md", prompt)
+        self.assertIn("Do not load agency/WORKFLOW.md, README.md", prompt)
+        self.assertNotIn("# AI Agency workflow", prompt)
+        self.assertNotIn("## Optional external delegation", prompt)
+
     def test_command_code_uses_static_model_effort(self):
         cases = [
             ("planner", (), "minimax/minimax-m4", "medium"),

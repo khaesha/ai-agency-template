@@ -1,6 +1,6 @@
 # Project defaults
 
-Edit this file as needed. Every entry is optional. Leave a value blank or set it to `N/A` when it does not apply. Give run-specific overrides in the prompt.
+Edit this file as needed. Every entry is optional. Leave a value blank or set it to `N/A` when it does not apply. Give run-specific overrides in the prompt. The Orchestrator reads this file during planning, execution, delegation, and usage recording. Do not paste it into role briefs; pass only the rows relevant to the assignment.
 
 | Setting | Default |
 | --- | --- |

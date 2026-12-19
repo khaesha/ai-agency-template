@@ -152,7 +152,9 @@ def main():
     environment = "\n".join(f"- {line}" for line in preflight.prompt_lines(report))
     prompt = (
         f"You are the AI Agency {args.role} specialist ({tier} tier). Read and follow "
-        f"{role_file.relative_to(project)} and the relevant project instructions. "
+        f"{role_file.relative_to(project)} and the assignment below. Open only files "
+        "those point to and files within the assignment scope. Do not load "
+        "agency/WORKFLOW.md, README.md, or unrelated project files. "
         "Work only on the assignment below. Do not install or update dependencies, "
         "create helper scripts, change configuration files, dispatch other agents, "
         "or edit outside the assignment scope. If any of those is required, stop "

@@ -5,9 +5,15 @@ description: Scope a single ticket or task, turn a feature brief or existing pla
 
 # Plan an agency work item
 
-Read the available sources and relevant repository instructions. Use the requested phase and return the matching format from `agency/templates/`. Follow the role assignment rules in `agency/WORKFLOW.md` when choosing implementation owners.
+Read the available sources and relevant repository instructions. Use the requested phase and return the matching format from `agency/templates/`.
 
-For a direct ticket or selected PLAN, check documentation impact and apply the security audit triggers in `agency/WORKFLOW.md` before handing off to QA. When documentation needs updating, include the affected docs, acceptance criteria, and dependencies in the brief. When an audit applies, include the reason, review scope, and observable security requirements.
+## Assignment rules
+
+- Use one implementation owner per task where possible, stable task IDs within a PLAN, and stable AC IDs within each review item.
+- Assign DevOps to changes in CI/CD, build or packaging automation, infrastructure, deployment configuration, or operational observability. For mixed changes, record which role owns each change and any dependencies.
+- For shared files or contracts, identify one owner per file and settle the interface, errors, access rules, and compatibility before dependent work.
+- Check documentation impact. When documentation is an explicit deliverable or the planned change would make existing documentation inaccurate, record the in-scope paths or sections and what must change in the same ticket or PLAN. Add an observable acceptance criterion, assign the work to Technical Writer, and schedule verification after the relevant implementation or authoritative source is available. Record documentation explicitly excluded from scope as a limitation.
+- Identify whether the user requested a security audit or whether the planned change affects a trust boundary, access control, secrets, sensitive data, or deployment permissions. When either applies, record the reason and review scope in `TICKET.md` or the selected PLAN and include observable security requirements in the acceptance criteria.
 
 ## Direct ticket
 

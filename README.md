@@ -251,7 +251,7 @@ Use the `turn.completed` event from [Codex CLI JSON output](https://learn.chatgp
 
 ### Route roles to different models
 
-Choose the Orchestrator's model within the ceiling below and set effort to `medium` or lower in your client. Then start the workflow with a request such as `Read <ticket-id-or-url>`. The [model routing rules](agency/WORKFLOW.md#model-routing) use `low` for Standard and `medium` for Advanced. The effort ceiling also applies to escalations and fallbacks.
+Choose the Orchestrator's model within the ceiling below and set effort to `medium` or lower in your client. Then start the workflow with a request such as `Read <ticket-id-or-url>`. The [model routing rules](agency/model-routing.md#model-routing) use `low` for Standard and `medium` for Advanced. The effort ceiling also applies to escalations and fallbacks.
 
 | Role | Routing |
 | --- | --- |
@@ -279,13 +279,13 @@ The Orchestrator can route exploration when it needs several related searches. T
 Delegate to Explorer: Find the booking cancellation endpoint, its callers, and the tests that cover it. Return paths and line numbers.
 ```
 
-Each Explorer uses a slot under the [subagent limits](#subagent-limits). See the [exploration rules](agency/WORKFLOW.md#read-only-exploration) for when to delegate or use the main session.
+Each Explorer uses a slot under the [subagent limits](#subagent-limits). See the [exploration rules](agency/model-routing.md#read-only-exploration) for when to delegate or use the main session.
 
 In Claude Code, Explorer can also use `LSP` for symbol navigation and `ListMcpResourcesTool` and `ReadMcpResourceTool` for connected references. LSP requires a code intelligence plugin and a language server. MCP resource tools require a connected server that exposes resources. Codex Explorer uses the read tools and shell available to the session, including scoped Git reads when relevant. See the [Explorer brief](agency/roles/EXPLORER.md) for examples.
 
 #### Use the Codex QA pilot for predefined checks
 
-Use `Run <run-id> with the Codex QA reasoning pilot` to use the focused QA agent for an eligible verification or retest assignment. The pilot and Standard QA both use GPT-6.1 Terra with `low` reasoning. Check design and investigation use the usual QA routing. See the [pilot rules](agency/WORKFLOW.md#codex-qa-reasoning-pilot) for evidence and usage reporting.
+Use `Run <run-id> with the Codex QA reasoning pilot` to use the focused QA agent for an eligible verification or retest assignment. The pilot and Standard QA both use GPT-6.1 Terra with `low` reasoning. Check design and investigation use the usual QA routing. See the [pilot rules](agency/model-routing.md#codex-qa-reasoning-pilot) for evidence and usage reporting.
 
 ### Request a security audit
 
@@ -321,6 +321,7 @@ The [update workflow](.github/workflows/update-bundled-skills.yml) belongs in th
 | --- | --- |
 | [agency/PROJECT.md](agency/PROJECT.md) | Project defaults that you can edit or refresh through the AI installation and update prompts. |
 | [agency/WORKFLOW.md](agency/WORKFLOW.md) | Intake, execution, QA, and review rules. |
+| [agency/model-routing.md](agency/model-routing.md) | Client model ceilings, role tiers, effort limits, exploration, and the QA pilot. |
 | [agency/TOKEN-USAGE.md](agency/TOKEN-USAGE.md) | Daily token totals and usage by agent role. |
 | `agency/roles/` | Shared role instructions for all assistants. |
 | `agency/delegate_external.py` | Optional Command Code and OpenCode dispatch helper. |
