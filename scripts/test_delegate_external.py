@@ -17,7 +17,7 @@ DELEGATION = SCRIPT.parent / "delegation"
 class DelegateExternalTests(unittest.TestCase):
     def run_delegate(self, provider, role, model=None, extra_args=(), exit_code=0,
                      models=None, free_only=None, stdout="", files=None,
-                     binaries=(), create_skills=True, sleep_seconds=0):
+                     binaries=(), create_skills=True, sleep_seconds=0, external_roles=None):
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as home:
             root = Path(directory)
             role_dir = root / "agency" / "roles"
@@ -27,12 +27,14 @@ class DelegateExternalTests(unittest.TestCase):
             shutil.copytree(DELEGATION, root / "agency" / "delegation")
             config_path = root / "agency" / "delegation" / "runtime.json"
             config = json.loads(config_path.read_text())
+            if external_roles is not None:
+                config["external_roles"] = external_roles
             if models is not None:
                 config["providers"][provider]["models"] = models
                 config["providers"][provider]["roles"] = {}
             if free_only is not None:
                 config["providers"][provider]["free_only"] = free_only
-            if models is not None or free_only is not None:
+            if models is not None or free_only is not None or external_roles is not None:
                 config_path.write_text(json.dumps(config))
             (role_dir / (role.upper() + ".md")).write_text("Role instructions\n")
             if create_skills:
@@ -98,11 +100,14 @@ class DelegateExternalTests(unittest.TestCase):
             return result, actual
 
     def test_command_code_read_only_role(self):
-        result, actual = self.run_delegate("command-code", "code-reviewer", "example-model")
+        result, actual = self.run_delegate(
+            "command-code", "backend", "example-model",
+            extra_args=("--tier", "standard", "--read-only"),
+        )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(actual["argv"][:5], ["--print", "--permission-mode", "plan", "--model", "example-model"])
-        self.assertEqual(actual["argv"][5:7], ["--effort", "medium"])
-        self.assertIn("agency/roles/CODE-REVIEWER.md", actual["argv"][-1])
+        self.assertEqual(actual["argv"][5:7], ["--effort", "low"])
+        self.assertIn("agency/roles/BACKEND.md", actual["argv"][-1])
         self.assertIn("Check the assigned change.", actual["argv"][-1])
 
     def test_opencode_write_role(self):
@@ -124,7 +129,10 @@ class DelegateExternalTests(unittest.TestCase):
         self.assertEqual(actual["argv"][1:3], ["--model", "advanced-model"])
 
     def test_draft_command_code_model_route(self):
-        result, actual = self.run_delegate("command-code", "planner")
+        result, actual = self.run_delegate(
+            "command-code", "frontend",
+            extra_args=("--tier", "advanced", "--read-only"),
+        )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(actual["argv"][3:5], ["--model", "minimax/minimax-m4"])
         self.assertEqual(actual["argv"][5:7], ["--effort", "medium"])
@@ -136,25 +144,29 @@ class DelegateExternalTests(unittest.TestCase):
         self.assertNotIn("--effort", actual["argv"])
 
     def test_role_routes_differ_within_same_tier(self):
-        planner, planner_call = self.run_delegate("opencode", "planner")
-        reviewer, reviewer_call = self.run_delegate("opencode", "security-audit")
-        self.assertEqual(planner.returncode, 0, planner.stderr)
-        self.assertEqual(reviewer.returncode, 0, reviewer.stderr)
-        self.assertEqual(planner_call["argv"][3:5], ["--model", "opencode/hy4-flash-free"])
-        self.assertEqual(reviewer_call["argv"][3:5], ["--model", "opencode/deepseek-v4.1-flash-free"])
+        backend, backend_call = self.run_delegate("opencode", "backend", extra_args=("--tier", "standard"))
+        frontend, frontend_call = self.run_delegate("opencode", "frontend", extra_args=("--tier", "standard"))
+        self.assertEqual(backend.returncode, 0, backend.stderr)
+        self.assertEqual(frontend.returncode, 0, frontend.stderr)
+        self.assertEqual(backend_call["argv"][1:3], ["--model", "opencode/deepseek-v4.1-flash-free"])
+        self.assertEqual(frontend_call["argv"][1:3], ["--model", "opencode/mimo-v2.6-flash-free"])
 
     def test_opencode_read_only_role(self):
-        result, actual = self.run_delegate("opencode", "explorer", "opencode/test-free")
+        result, actual = self.run_delegate(
+            "opencode", "backend", "opencode/test-free",
+            extra_args=("--tier", "standard", "--read-only"),
+        )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(actual["argv"][:3], ["run", "--agent", "plan"])
 
-    def test_planner_uses_read_only_external_route(self):
+    def test_disallowed_role_does_not_start_cli(self):
         result, actual = self.run_delegate("command-code", "planner", "example-model")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(actual["argv"][:3], ["--print", "--permission-mode", "plan"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("not enabled for role planner", result.stderr)
+        self.assertIsNone(actual)
 
-    def test_explicit_read_only_for_qa(self):
-        result, actual = self.run_delegate("opencode", "qa", "opencode/test-free",
+    def test_explicit_read_only_for_frontend(self):
+        result, actual = self.run_delegate("opencode", "frontend", "opencode/test-free",
                                            extra_args=("--tier", "standard", "--read-only"))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(actual["argv"][:3], ["run", "--agent", "plan"])
@@ -194,14 +206,17 @@ class DelegateExternalTests(unittest.TestCase):
 
     def test_fixed_role_rejects_wrong_tier(self):
         result, actual = self.run_delegate("opencode", "planner", "opencode/test-free",
-                                           extra_args=("--tier", "standard"))
+                                           extra_args=("--tier", "standard"),
+                                           external_roles=["planner"])
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("requires the advanced tier", result.stderr)
         self.assertIsNone(actual)
 
     def test_timeout_cannot_exceed_configured_maximum(self):
-        result, actual = self.run_delegate("opencode", "explorer", "opencode/test-free",
-                                           extra_args=("--timeout", "1801"))
+        result, actual = self.run_delegate(
+            "opencode", "backend", "opencode/test-free",
+            extra_args=("--tier", "standard", "--timeout", "1801"),
+        )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("between 1 and 1800", result.stderr)
         self.assertIsNone(actual)
@@ -219,6 +234,10 @@ class DelegateExternalTests(unittest.TestCase):
         for model in [*routes["models"].values(), *(model for role in routes["roles"].values()
                                                      for model in role.values())]:
             self.assertTrue(model.startswith("opencode/") and model.endswith("-free"), model)
+
+    def test_external_roles_are_limited_to_backend_and_frontend(self):
+        config = json.loads((DELEGATION / "runtime.json").read_text())
+        self.assertEqual(config["external_roles"], ["backend", "frontend"])
 
     def test_command_code_routes_support_tier_effort(self):
         efforts = {
@@ -244,22 +263,23 @@ class DelegateExternalTests(unittest.TestCase):
             self.assertIn(configured_efforts[model], efforts[model], f"{model} ({tier})")
 
     def test_external_prompt_scopes_role_context(self):
-        result, actual = self.run_delegate("command-code", "planner")
+        result, actual = self.run_delegate(
+            "command-code", "backend",
+            extra_args=("--tier", "standard", "--read-only"),
+        )
         self.assertEqual(result.returncode, 0, result.stderr)
         prompt = actual["argv"][-1]
-        self.assertIn("agency/roles/PLANNER.md", prompt)
+        self.assertIn("agency/roles/BACKEND.md", prompt)
         self.assertIn("Do not load agency/WORKFLOW.md, README.md", prompt)
         self.assertNotIn("# AI Agency workflow", prompt)
         self.assertNotIn("## Optional external delegation", prompt)
 
     def test_command_code_uses_static_model_effort(self):
         cases = [
-            ("planner", (), "minimax/minimax-m4", "medium"),
-            ("devops", ("--tier", "standard", "--allow-headless-writes"), "qwen/qwen3.8-flash", "low"),
-            ("devops", ("--tier", "advanced", "--allow-headless-writes"), "qwen/qwen3.8-max", "medium"),
-            ("security-audit", (), "xai/grok-4.5", "medium"),
-            ("technical-writer", ("--tier", "advanced", "--allow-headless-writes"),
-             "google/gemini-3.8-flash", "medium"),
+            ("backend", ("--tier", "standard", "--read-only"), "deepseek/deepseek-v4.1-flash", "low"),
+            ("backend", ("--tier", "advanced", "--read-only"), "minimax/minimax-m4", "medium"),
+            ("frontend", ("--tier", "standard", "--read-only"), "minimaxai/minimax-m3", "low"),
+            ("frontend", ("--tier", "advanced", "--read-only"), "minimax/minimax-m4", "medium"),
         ]
         for role, extra_args, model, effort in cases:
             with self.subTest(role=role, extra_args=extra_args):
@@ -271,9 +291,12 @@ class DelegateExternalTests(unittest.TestCase):
                 self.assertEqual(actual["argv"][index + 1], effort)
 
     def test_command_code_sets_turn_limit_by_tier(self):
-        reviewer, reviewer_call = self.run_delegate("command-code", "code-reviewer", "example-model")
-        self.assertEqual(reviewer.returncode, 0, reviewer.stderr)
-        self.assertEqual(reviewer_call["argv"][7:9], ["--max-turns", "40"])
+        frontend, frontend_call = self.run_delegate(
+            "command-code", "frontend", "example-model",
+            extra_args=("--tier", "advanced", "--read-only"),
+        )
+        self.assertEqual(frontend.returncode, 0, frontend.stderr)
+        self.assertEqual(frontend_call["argv"][7:9], ["--max-turns", "40"])
         backend, backend_call = self.run_delegate("command-code", "backend", "example-model",
                                                   extra_args=("--tier", "standard", "--allow-headless-writes"))
         self.assertEqual(backend.returncode, 0, backend.stderr)
@@ -294,22 +317,28 @@ class DelegateExternalTests(unittest.TestCase):
             self.assertIn({"action": "edit", "resource": ".commandcode/*", "effect": "deny"}, rules)
 
     def test_opencode_advanced_sets_higher_step_limit(self):
-        result, actual = self.run_delegate("opencode", "planner")
+        result, actual = self.run_delegate("opencode", "backend", extra_args=("--tier", "advanced"))
         self.assertEqual(result.returncode, 0, result.stderr)
         config = json.loads(actual["opencode_config"])
         self.assertEqual(config["agents"]["plan"]["steps"], 40)
 
     def test_command_code_turn_limit_reports_incomplete(self):
-        result, _ = self.run_delegate("command-code", "code-reviewer", "example-model", exit_code=8)
+        result, _ = self.run_delegate(
+            "command-code", "backend", "example-model",
+            extra_args=("--tier", "standard", "--read-only"), exit_code=8,
+        )
         self.assertEqual(result.returncode, 8)
         self.assertIn("incomplete", result.stderr)
 
     def test_trace_records_assignment(self):
-        result, actual = self.run_delegate("command-code", "code-reviewer", "example-model")
+        result, actual = self.run_delegate(
+            "command-code", "backend", "example-model",
+            extra_args=("--tier", "advanced", "--read-only"),
+        )
         self.assertEqual(result.returncode, 0, result.stderr)
         trace = actual["traces"][-1]
         self.assertEqual(trace["provider"], "command-code")
-        self.assertEqual(trace["role"], "code-reviewer")
+        self.assertEqual(trace["role"], "backend")
         self.assertEqual(trace["tier"], "advanced")
         self.assertEqual(trace["model"], "example-model")
         self.assertTrue(trace["read_only"])
@@ -321,7 +350,10 @@ class DelegateExternalTests(unittest.TestCase):
         self.assertGreaterEqual(trace["duration_seconds"], 0)
 
     def test_trace_marks_limit_status(self):
-        result, actual = self.run_delegate("command-code", "code-reviewer", "example-model", exit_code=8)
+        result, actual = self.run_delegate(
+            "command-code", "backend", "example-model",
+            extra_args=("--tier", "standard", "--read-only"), exit_code=8,
+        )
         self.assertEqual(result.returncode, 8)
         trace = actual["traces"][-1]
         self.assertEqual(trace["status"], "limit")
@@ -336,7 +368,10 @@ class DelegateExternalTests(unittest.TestCase):
                         "usage": {"input_tokens": 10, "output_tokens": 5},
                         "durationMs": 12, "finalText": "Fixed the bug."}),
         ]) + "\n"
-        result, actual = self.run_delegate("command-code", "code-reviewer", "example-model", stdout=output)
+        result, actual = self.run_delegate(
+            "command-code", "backend", "example-model",
+            extra_args=("--tier", "advanced", "--read-only"), stdout=output,
+        )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "Fixed the bug.")
         trace = actual["traces"][-1]
@@ -421,7 +456,9 @@ class DelegateExternalTests(unittest.TestCase):
         self.assertFalse(report["codegraph"]["available"])
 
     def test_missing_skills_block_dispatch(self):
-        result, actual = self.run_delegate("opencode", "explorer", create_skills=False)
+        result, actual = self.run_delegate(
+            "opencode", "backend", extra_args=("--tier", "standard"), create_skills=False,
+        )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Missing AI Agency skill files", result.stderr)
         self.assertIsNone(actual)

@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "external_roles": ["backend", "frontend"],
   "max_timeout_seconds": 1800,
   "timeout_seconds": {
     "standard": 900,

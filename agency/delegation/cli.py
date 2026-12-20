@@ -12,13 +12,9 @@ from types import SimpleNamespace
 
 from . import preflight
 from .adapters import command_code, opencode
-from .runtime import resolve
+from .runtime import ROLES, resolve
 
 
-ROLES = {
-    "explorer", "planner", "backend", "frontend", "devops",
-    "technical-writer", "code-reviewer", "qa", "security-audit",
-}
 READ_ONLY_ROLES = {"explorer", "planner", "code-reviewer", "security-audit"}
 ADAPTERS = {"command-code": command_code, "opencode": opencode}
 DEFAULT_TRACE = Path("agency/runs/delegation-usage.jsonl")

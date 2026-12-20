@@ -7,8 +7,9 @@ Edit this file as needed. Every entry is optional. Leave a value blank or set it
 | Intake mode | `auto` (`direct` for one reviewable item, `backlog` for several) |
 | Concurrent subagents | `2` |
 | New subagents per run | `N/A` (no default creation limit) |
-| External delegation provider | `native` (`command-code`, `opencode`, or an ordered fallback such as `command-code, opencode`; read before the first dispatch and apply to every role assignment; a prompt can override) |
-| External runtime and model routing | Review the draft role-specific model IDs, OpenCode `free_only` policy, tier timeouts, and turn or step limits in [`agency/delegation/runtime.json`](delegation/runtime.json) before external dispatch. |
+| External delegation | `off` (`off` or `on`; read before the first dispatch; when `on`, only Backend and Frontend role assignments use the external provider below, and every other role keeps native delegation; a prompt can override) |
+| External delegation provider | `native` (`command-code`, `opencode`, or an ordered fallback such as `command-code, opencode`; used when External delegation is `on`; a prompt can override) |
+| External runtime and model routing | Review the draft role-specific model IDs, the `external_roles` scope (currently `backend` and `frontend`), OpenCode `free_only` policy, tier timeouts, and turn or step limits in [`agency/delegation/runtime.json`](delegation/runtime.json) before external dispatch. |
 | Token log time zone | `Asia/Jakarta` (WIB) |
 | Issue tracker for ticket IDs (tracker and project or repository) | |
 | Ticket, task, or existing plan | |

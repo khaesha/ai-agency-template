@@ -3,6 +3,10 @@
 import json
 
 
+ROLES = {
+    "explorer", "planner", "backend", "frontend", "devops",
+    "technical-writer", "code-reviewer", "qa", "security-audit",
+}
 ROLE_TIERS = {
     "explorer": "standard",
     "planner": "advanced",
@@ -18,6 +22,17 @@ def resolve(path, provider, role, tier, model_override, timeout_override):
         raise ValueError(f"Cannot read external runtime config {path}: {error}") from error
     if not isinstance(config, dict) or config.get("version") != 1:
         raise ValueError("External runtime config must have version 1")
+    external_roles = config.get("external_roles")
+    if not isinstance(external_roles, list) or not external_roles:
+        raise ValueError("external_roles must be a non-empty list of role names")
+    for allowed_role in external_roles:
+        if not isinstance(allowed_role, str) or allowed_role not in ROLES:
+            raise ValueError(f"Invalid role in external_roles: {allowed_role}")
+    if role not in external_roles:
+        raise ValueError(
+            f"External delegation is not enabled for role {role}; "
+            f"enabled roles: {', '.join(external_roles)}"
+        )
     maximum = config.get("max_timeout_seconds")
     if type(maximum) is not int or maximum < 1:
         raise ValueError("max_timeout_seconds must be a positive integer")

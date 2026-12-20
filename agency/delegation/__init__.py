@@ -1,1 +1,1 @@
-"""Optional external delegation for AI Agency roles."""
+"""Optional external delegation for AI Agency Backend and Frontend roles."""
