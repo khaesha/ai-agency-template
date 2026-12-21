@@ -17,6 +17,7 @@ These are natural-language instructions to the assistant. Resolve the action fir
 | `Record token usage <report or path>` | [Record the supplied usage](#record-token-usage) in the daily log. |
 | `Approve / Request changes / Hold <run-id> <item-id> <revision>` | Apply the explicit decision to the current preview using the rules below. |
 | `Apply improvement <run-id> <item-id> <proposal-id>` | Apply the named workflow change from the approved preview. Follow the improvement review rules below. |
+| `Uninstall AI Agency` | Follow [Uninstall an existing installation](#uninstall-an-existing-installation). Not a run: remove only installed template files and keep the project unchanged. |
 
 Use a run ID made of lowercase letters, digits, and hyphens. Choose a clear ID if the user supplies a new scope and requests work without naming a run. Ask for identification if several existing runs match or a supplied ID already belongs to different work. Treat a repeat request for the same scope as a continuation. An explicit plan-and-run request authorizes both actions.
 
@@ -141,7 +142,7 @@ Apply [model routing](model-routing.md#model-routing) to assignments in this sta
 1. Before Backend, Frontend, or DevOps implementation edits, confirm `agency/skills/ponytail/SKILL.md` is readable. The bundled file is required, including in single-session mode. Apply Ponytail in `full` mode by default and pass any explicit mode override in the brief. If unreadable, set the item to `BLOCKED` before edits and report the path; resume once restored.
 2. Use a [scoped role brief](#role-briefs-and-tool-output) for each implementation assignment. Use `TICKET.md` as the source for direct work. Run sequentially by default. Parallel work requires satisfied dependencies, disjoint write scopes, and a workspace that supports it. For deployment changes, record the [DevOps handoff](roles/DEVOPS.md) in the ticket or task and include it in the QA and any code review briefs.
 3. Inspect the integrated changes. Route them to [Code Reviewer](roles/CODE-REVIEWER.md) when the user requests a review or the change materially affects a shared contract, a data migration, or design across modules. Give the reviewer the baseline, scope, relevant criteria and contracts, and a commit or relevant file hashes for the reviewed version. Send findings that break agreed requirements or contracts to the assigned owner and review the affected fixes before final QA and any security audit.
-4. Route QA against the criteria and actual workspace state. Record commands or reproduction steps and observed results. For several tasks, verify the integrated outcome and reuse current task evidence when it covers the same behavior.
+4. Route QA against the criteria and actual workspace state. Record commands or reproduction steps and observed results. For several tasks, verify the integrated outcome and reuse current task evidence when it covers the same behavior. When a check command creates cache or temporary files that did not exist before the run, such as `.jest-tmp/`, `__pycache__/`, or `.pytest_cache/`, remove them after the checks or configure the tool's cache location outside the repository. Never remove caches that pre-existed or belong to the project's own tooling configuration.
 5. Before preview, apply the planned security audit triggers to the actual changes. If an audit is newly needed or scope changed, update the work record and revisit affected criteria and checks, then run new or changed required checks. Give Security Audit the scope, project constraints, and version under review (commit or file hashes, including added files and deletion markers). Use [the role brief](roles/SECURITY-AUDIT.md) for delegated and single-session reviews.
 6. Send failures and regressions back to the assigned owner, then rerun the affected checks. Send security findings that invalidate required criteria or checks back through the same process. If a required check cannot run, try a check that provides equivalent evidence. Record the gap as a blocker if required evidence is still missing.
 7. Before a preview, reconfirm Code Reviewer and security audit triggers on the final changes. Route newly applicable reviews and recheck scope when a fix changes reviewed files, dependencies, configuration, or scope. Reuse earlier evidence for unaffected areas after confirming its inputs match. Mark a finding fixed only after follow-up review or audit confirms it, route follow-up findings to remediation, and rerun affected checks. Record reviewed scope, version references, findings, remediation status, and coverage limits in the preview.
@@ -177,6 +178,24 @@ After approving a ticket or PLAN, review its QA findings, retries, handoffs, and
 An approved work item and its improvement proposals have separate decisions. Pending proposals leave the work item approved and any requested continuation can proceed.
 
 On `Apply improvement`, locate the named proposal in the approved preview. For a `PENDING` proposal, compare the proposed edit with the current project files. Apply only the selected edit when it still fits, then verify the diff and mark it `APPLIED` in that preview. If later changes make the proposal unnecessary or require a different edit, report why and mark it `SUPERSEDED`. Obtain approval for any replacement proposal. A repeated apply request reports the recorded result.
+
+## Uninstall an existing installation
+
+Use this section when the user asks to uninstall AI Agency, for example `Uninstall AI Agency` or `Uninstall AI Agency from this project`. It is a maintenance action, not a run. It removes the installed template files and leaves the project otherwise unchanged.
+
+- Safety first. Never change project code, configuration, dependencies, the Git index, or commits. Remove only template-owned paths and the installed AI Agency ignore block. Report an ambiguous path and ask before deleting it.
+- Read `agency/INSTALLATION.json` first. It lists every template-owned installed path. If it is missing or unreadable, fall back to the known installed set — `agency/`, `.agents/`, the template instruction files, and the assistant integration directories — and report the uncertainty.
+- Archive before deleting. Create `ai-agency-archive/` at the project root and move into it, keeping each original relative path:
+  - `agency/runs/` in full, including `delegation-usage.jsonl`
+  - `agency/TOKEN-USAGE.md` and `agency/PROJECT.md`
+  - every installed file whose current content differs from its recorded baseline in the manifest (a local adaptation)
+  - `agency/INSTALLATION.json` itself
+  Leave the archive folder visible at the root. Do not add it to `.gitignore` unless the user asks.
+- Remove the remaining installed files: each manifest path, then the template-owned directories `agency/`, `.agents/`, and the installed `.claude/agents/`, `.claude/skills/`, `.codex/agents/`, and `.gemini/agents/`. For a shared `.gemini/settings.json`, remove only the Agency `modelConfigs.customOverrides` entries; delete the file only when Agency created it and nothing else remains.
+- Preserve project-owned instructions. In a project-owned `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`, remove only the Agency lines that installation added. Never delete a project-owned instruction file. Template-owned `CLAUDE.md` and `GEMINI.md` files recorded in the manifest are removed.
+- Remove the block between `# BEGIN AI Agency` and `# END AI Agency` from the project `.gitignore`. Keep the rest of the file unchanged.
+- Offer leftover cleanup. List cache or temporary directories that Agency checks plausibly created, such as `.jest-tmp/`, `__pycache__/`, `.pytest_cache/`, or `.ruff_cache/`, with evidence that they are untracked and newer than the installation. Remove only what the user approves. Never remove a cache that predates the installation or belongs to project tooling by configuration.
+- Verify and report. Confirm no manifest path remains, the ignore block is gone, and the archive holds the moved documents. Report what was removed, archived, preserved, and left for a decision.
 
 ## State and recovery
 

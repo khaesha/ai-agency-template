@@ -95,6 +95,18 @@ Preserve run history and local adaptations that still fit the project.
 5. Within the requested scope, review the destination's current instructions, code layout, scripts, tests, and configuration against its installed roles and skills, including files that received no template changes. Update responsibilities or handoffs in `agency/roles/` and repeatable procedures in Agency-owned skills when the repository confirms a recurring need. Update only relevant stale or missing entries in `agency/PROJECT.md` with verified paths, commands, or conventions. Preserve local adaptations that still apply. Keep ticket-specific details in the run and leave paths with unresolved merge conflicts for review.
 6. [Record the new source](#record-installed-file-sources) only for paths whose upstream changes were successfully applied or verified as present. Keep the previous entries for local-only adaptations, skipped paths, and unresolved conflicts. For a local installation, verify the added and updated paths, including the manifest, with `git check-ignore` and `git ls-files -- <paths>`. Leave the index untouched. Summarize the changes, cite the repository evidence for each adaptation, and report unresolved conflicts or missing baselines.
 
+### Uninstall an existing installation
+
+Open the installed project in an assistant with workspace access. The assistant uses `agency/INSTALLATION.json` to find every installed template file. The project's own code, configuration, dependencies, and instruction files stay untouched.
+
+```text
+Uninstall AI Agency from this <project_name>.
+Read the "Uninstall an existing installation" section of the installed agency/WORKFLOW.md and follow it exactly.
+Move run documents to ai-agency-archive/ at the project root before deleting anything.
+```
+
+The uninstall moves run history, the token log, `agency/PROJECT.md`, and any locally adapted installed file into `ai-agency-archive/` at the project root. It then removes the remaining installed template files, the assistant integrations, and the `# BEGIN AI Agency` block in `.gitignore`. Finally, it offers to delete cache or temporary directories created during Agency checks, such as `.jest-tmp/`; review its report before approving any deletion.
+
 ### Add or switch assistants in an existing project
 
 Use the same setup when adding Claude Code or Gemini CLI to a Codex project, adding Codex to a Claude Code or Gemini CLI project, or switching between Claude Code and Gemini CLI. Choose the assistants you want to use from the [setup table](#set-up-an-assistant).
